@@ -14,7 +14,7 @@ export const CONTACT_EMAIL = 'inquiry@gtfs.zone';
 export const links = {
   editor: 'https://edit.gtfs.zone',
   visualizer: 'https://viz.rt.gtfs.zone',
-  feedMap: 'https://list.gtfs.zone',
+  feedMap: 'https://sites.gtfs.zone',
   // Logged-out visitors get a 401, so the label says "sign in" rather than
   // promising a page they can look at.
   manager: 'https://manage.rt.gtfs.zone',

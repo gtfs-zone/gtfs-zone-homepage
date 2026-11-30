@@ -50,7 +50,7 @@ The page treats the first two as peers, and links both everywhere.
 | Editor | `https://edit.gtfs.zone` | `gtfs-zone-editor` |
 | Visualizer | `https://viz.rt.gtfs.zone` | `rt-viewer` |
 | Manager | `https://manage.rt.gtfs.zone` | `rt-manager` |
-| Feed map | `https://list.gtfs.zone` | `feed-list` |
+| Feed map | `https://sites.gtfs.zone` | `timetable-sites` |
 
 ## How it fits together
 

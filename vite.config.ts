@@ -194,7 +194,6 @@ function sitemap(): string {
   const apps = [
     'https://edit.gtfs.zone/',
     'https://viz.rt.gtfs.zone/',
-    'https://list.gtfs.zone/',
   ].map((url) => `  <url>\n    <loc>${url}</loc>\n  </url>`);
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!-- The apps live on their own hosts and ship their own sitemaps; these
