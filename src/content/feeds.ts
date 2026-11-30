@@ -8,8 +8,9 @@
 // `cors` is a compact flag list: `s` proxies the scheduled source, `r` proxies
 // the realtime sources. The per-feed values are copied from gtfs-zone-rt-viewer's
 // examples.ts, which records which hosts actually send CORS headers.
-// raw.githubusercontent.com does, so Columbia County's scheduled half is
-// `s`-less; cdn.mbta.com, content.amtrak.com and rt.gtfs.zone do not.
+// raw.githubusercontent.com and gtfs-zone.github.io do, so Columbia County's
+// and Amtrak's scheduled halves are `s`-less; cdn.mbta.com and rt.gtfs.zone
+// do not.
 
 export interface RealtimeTriple {
   vehiclePositions: string;
@@ -57,9 +58,9 @@ export const feeds: FeedChip[] = [
   {
     id: 'amtrak',
     name: 'Amtrak',
-    feedUrl: 'https://content.amtrak.com/content/gtfs/GTFS.zip',
+    feedUrl: 'https://gtfs-zone.github.io/amtrak-gtfs/amtrak_gtfs.zip',
     realtime: ours('amtrak'),
-    scheduledCors: true,
+    scheduledCors: false,
     realtimeCors: true,
   },
   {
