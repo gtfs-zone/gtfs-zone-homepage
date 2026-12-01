@@ -1,535 +1,128 @@
 <!-- Body markup. Inlined into index.html at build time and rendered once per
      locale: every string is a catalog marker filled from the locale's
      catalog in src/content/, every URL an href marker filled from
-     src/content/links.ts.
-     The output is real text, so the page reads fine with JS disabled.
+     src/content/links.ts, so the page reads fine with JS disabled.
 
-     `@feeds` is expanded from src/content/feeds.ts by the vite plugin, so the
-     editor chips and the visualizer chips are built from one feed list.
-     Every external anchor here gets target="_blank"
-     rel="noopener noreferrer" stamped on it by the same plugin, which fails the
-     build if an anchor somehow escapes. -->
+     `@tools` and `@beta-tools` are expanded from tools.json by the vite
+     plugin. Every external anchor gets target="_blank"
+     rel="noopener noreferrer" stamped on it by the same plugin, which fails
+     the build if an anchor escapes. -->
 
-<div class="stage" data-scene="hero-map"></div>
-
-<div class="page-controls">
-<a class="github-link" href="{{href:homepageRepo}}" title="{{controls.github}}">
-  <span class="sr-only-desc">{{controls.github}}</span>
-  <svg class="h-6 w-6 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" aria-hidden="true">
+<header class="navbar sticky top-0 z-50 border-b border-base-300 bg-base-100">
+  <div class="mx-auto flex w-full max-w-6xl items-center gap-2 px-4">
+    <a class="flex items-center gap-3" href="#top">
+      <img src="/logo.svg" alt="" width="32" height="32" class="h-8 w-8 rounded-lg" />
+      <span class="text-lg font-semibold">gtfs.zone</span>
+    </a>
+    <nav class="ml-6 hidden md:block" aria-label="{{nav.tools}}">
+      <ul class="menu menu-horizontal gap-1 p-0">
+        <li><a href="#tools">{{nav.tools}}</a></li>
+        <li><a href="#gtfs">{{nav.gtfs}}</a></li>
+        <li><a href="#open-source">{{nav.openSource}}</a></li>
+        <li><a href="#contact">{{nav.contact}}</a></li>
+      </ul>
+    </nav>
+    <div class="ml-auto flex items-center gap-1">
+      <!-- Plain links to every locale's page (@locales), so switching works
+           with JS off; with JS a click also stores the choice
+           (src/i18n/preference.ts). -->
+      <details class="dropdown dropdown-end locale-switcher">
+        <summary class="btn btn-ghost btn-sm" title="{{controls.language}}">
+          <span aria-hidden="true">{{page:localeCode}}</span>
+          <span class="sr-only">{{controls.language}}</span>
+        </summary>
+        <ul class="menu dropdown-content z-10 mt-2 w-52 rounded-box border border-base-300 bg-base-100 p-2 shadow">
+          <!-- @locales -->
+        </ul>
+      </details>
+      <a class="btn btn-ghost btn-sm btn-square" href="{{href:source}}" title="{{controls.github}}">
+        <span class="sr-only">{{controls.github}}</span>
+        <svg class="h-5 w-5 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" aria-hidden="true">
     <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
   </svg>
-</a>
-<!-- Plain links to every locale's page (@locales, from src/i18n/catalogs.ts),
-     so switching works with JS off; with JS a click also stores the choice
-     (src/i18n/preference.ts). -->
-<details class="locale-switcher">
-  <summary title="{{controls.language}}"
-    ><span aria-hidden="true">{{page:localeCode}}</span
-    ><span class="sr-only-desc">{{controls.language}}</span></summary
-  >
-  <ul>
-    <!-- @locales -->
-  </ul>
-</details>
-<!-- Same swap markup as the editor and the visualizer, so the control reads the
-     same across all three sites. Checked means light. -->
-<label class="theme-toggle swap swap-rotate" title="{{controls.theme}}">
-  <input type="checkbox" class="theme-controller" value="light" />
-  <span class="sr-only-desc">{{controls.theme}}</span>
-  <svg class="swap-on h-6 w-6 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
+      </a>
+      <!-- Same swap markup as the apps. Checked means dark. -->
+      <label class="btn btn-ghost btn-sm btn-square swap swap-rotate" title="{{controls.theme}}">
+        <input type="checkbox" class="theme-controller" value="dark" />
+        <span class="sr-only">{{controls.theme}}</span>
+        <svg class="swap-on h-5 w-5 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
     <path d="M5.64,17l-.71.71a1,1,0,0,0,0,1.41,1,1,0,0,0,1.41,0l.71-.71A1,1,0,0,0,5.64,17ZM5,12a1,1,0,0,0-1-1H3a1,1,0,0,0,0,2H4A1,1,0,0,0,5,12Zm7-7a1,1,0,0,0,1-1V3a1,1,0,0,0-2,0V4A1,1,0,0,0,12,5ZM5.64,7.05a1,1,0,0,0,.7.29,1,1,0,0,0,.71-.29,1,1,0,0,0,0-1.41l-.71-.71A1,1,0,0,0,4.93,6.34Zm12,.29a1,1,0,0,0,.7-.29l.71-.71a1,1,0,1,0-1.41-1.41L17,5.64a1,1,0,0,0,0,1.41A1,1,0,0,0,17.66,7.34ZM21,11H20a1,1,0,0,0,0,2h1a1,1,0,0,0,0-2Zm-9,8a1,1,0,0,0-1,1v1a1,1,0,0,0,2,0V20A1,1,0,0,0,12,19ZM18.36,17A1,1,0,0,0,17,18.36l.71.71a1,1,0,0,0,1.41,0,1,1,0,0,0,0-1.41ZM12,6.5A5.5,5.5,0,1,0,17.5,12,5.51,5.51,0,0,0,12,6.5Zm0,9A3.5,3.5,0,1,1,15.5,12,3.5,3.5,0,0,1,12,15.5Z" />
   </svg>
-  <svg class="swap-off h-6 w-6 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
+        <svg class="swap-off h-5 w-5 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
     <path d="M21.64,13a1,1,0,0,0-1.05-.14,8.05,8.05,0,0,1-3.37.73A8.15,8.15,0,0,1,9.08,5.49a8.59,8.59,0,0,1,.25-2A1,1,0,0,0,8,2.36,10.14,10.14,0,1,0,22,14.05,1,1,0,0,0,21.64,13Zm-9.5,6.69A8.14,8.14,0,0,1,7.08,5.22v.27A10.15,10.15,0,0,0,17.22,15.63a9.79,9.79,0,0,0,2.1-.22A8.11,8.11,0,0,1,12.14,19.73Z" />
   </svg>
-</label>
-</div>
+      </label>
+    </div>
+  </div>
+</header>
 
-<main class="page">
-  <!-- Section 0: hero -->
-  <section id="hero" class="section min-h-screen flex items-center">
-    <div class="mx-auto w-full max-w-5xl px-6">
-      <div id="hero-overlay" class="plate max-w-2xl p-8 md:p-10">
-        <div class="flex items-center gap-3">
-          <img src="/logo.svg" alt="" width="40" height="40" class="h-10 w-10" />
-          <span class="text-2xl font-semibold tracking-tight">gtfs.zone</span>
-        </div>
-        <h1 class="mt-6 text-3xl md:text-5xl font-semibold tracking-tight leading-tight">
-          {{hero.heading}}
-        </h1>
-        <p class="lede mt-4 text-base md:text-lg max-w-xl">
-          {{hero.body}}
-        </p>
-        <div class="mt-8 flex flex-wrap items-center gap-3">
-          <a class="btn btn-primary" href="{{href:feedMap}}">{{links.feedMap}}</a>
-          <a class="btn btn-outline" href="{{href:editor}}">{{links.editor}}</a>
-        </div>
+<main id="top">
+  <section class="border-b border-base-300">
+    <div class="mx-auto max-w-6xl px-4 py-16 md:py-24">
+      <h1 class="max-w-3xl text-4xl font-bold tracking-tight md:text-5xl">{{hero.heading}}</h1>
+      <p class="mt-4 max-w-2xl text-lg opacity-80">{{hero.body}}</p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a class="btn btn-primary" href="{{href:editor}}">{{hero.editor}}</a>
+        <a class="btn btn-outline" href="{{href:source}}">{{hero.source}}</a>
       </div>
-      <p id="scroll-cue" class="mono mt-10 text-xs tracking-[0.3em] uppercase lede">{{hero.scrollCue}}</p>
     </div>
   </section>
 
-  <!-- Section 1: what is GTFS -->
-  <section id="what-is-gtfs" class="section py-32">
-    <div class="mx-auto w-full max-w-3xl px-6 reveal">
-      <p class="eyebrow">{{whatIsGtfs.eyebrow}}</p>
-      <h2 class="mt-4 text-2xl md:text-4xl font-semibold tracking-tight">
-        {{whatIsGtfs.heading}}
-      </h2>
-      <p class="lede mt-5 text-base md:text-lg">
-        {{whatIsGtfs.body}}
-      </p>
-      <p class="mt-6 flex flex-wrap gap-x-6 gap-y-2">
-        <a class="link" href="{{href:gtfs}}">{{links.gtfs}}</a>
-        <a class="link" href="{{href:feedMap}}">{{whatIsGtfs.feedMapLink}}</a>
-      </p>
-      <dl class="mt-10 grid gap-6 sm:grid-cols-2">
+  <section id="tools" class="scroll-mt-16">
+    <div class="mx-auto max-w-6xl px-4 py-16">
+      <h2 class="text-3xl font-bold tracking-tight">{{tools.heading}}</h2>
+      <p class="mt-2 opacity-80">{{tools.body}}</p>
+      <!-- @tools -->
+
+      <h3 class="mt-16 text-xl font-semibold">{{tools.inProgressHeading}}</h3>
+      <p class="mt-1 text-sm opacity-80">{{tools.inProgressBody}}</p>
+      <!-- @beta-tools -->
+    </div>
+  </section>
+
+  <section id="gtfs" class="scroll-mt-16 border-t border-base-300 bg-base-200">
+    <div class="mx-auto max-w-6xl px-4 py-16">
+      <h2 class="text-3xl font-bold tracking-tight">{{gtfs.heading}}</h2>
+      <p class="mt-4 max-w-3xl">{{gtfs.body}}</p>
+      <div class="mt-8 grid gap-6 md:grid-cols-2">
         <div>
-          <dt class="glyph-term font-semibold">
-            <!-- @icon rider-experience -->
-            {{whatIsGtfs.reasons.0.title}}
-          </dt>
-          <dd class="glyph-desc lede mt-1 text-sm">
-            {{whatIsGtfs.reasons.0.body}}
-          </dd>
+          <p>{{gtfs.schedule}}</p>
+          <a class="link link-primary mt-2 inline-block" href="{{href:scheduleReference}}">{{gtfs.scheduleReference}}</a>
         </div>
         <div>
-          <dt class="glyph-term font-semibold">
-            <!-- @icon globe -->
-            {{whatIsGtfs.reasons.1.title}}
-          </dt>
-          <dd class="glyph-desc lede mt-1 text-sm">
-            {{whatIsGtfs.reasons.1.body}}
-          </dd>
-        </div>
-        <div>
-          <dt class="glyph-term font-semibold">
-            <!-- @icon data-structure -->
-            {{whatIsGtfs.reasons.2.title}}
-          </dt>
-          <dd class="glyph-desc lede mt-1 text-sm">
-            {{whatIsGtfs.reasons.2.body}}
-          </dd>
-        </div>
-        <div>
-          <dt class="glyph-term font-semibold">
-            <!-- @icon people -->
-            {{whatIsGtfs.reasons.3.title}}
-          </dt>
-          <dd class="glyph-desc lede mt-1 text-sm">
-            {{whatIsGtfs.reasons.3.body}}
-          </dd>
-        </div>
-      </dl>
-    </div>
-  </section>
-
-  <!-- Section 2: scheduled information -->
-  <section id="scheduled" class="section pin-track">
-    <div class="pin">
-      <div class="mx-auto w-full max-w-6xl px-6 grid gap-10 md:grid-cols-2 items-center">
-        <div>
-          <p class="eyebrow">{{scheduled.eyebrow}}</p>
-          <h2 class="mt-4 text-2xl md:text-4xl font-semibold tracking-tight">
-            {{scheduled.heading}}
-          </h2>
-          <p class="lede mt-4">
-            {{scheduled.body}}
-          </p>
-          <ul class="mt-6 space-y-3">
-            <li class="flex gap-3">
-              <!-- @icon routes-stops -->
-              <div>
-                <span class="font-semibold">{{scheduled.features.0.term}}</span>
-                <span class="lede">{{scheduled.features.0.body}}</span>
-              </div>
-            </li>
-            <li class="flex gap-3">
-              <!-- @icon schedule -->
-              <div>
-                <span class="font-semibold">{{scheduled.features.1.term}}</span>
-                <span class="lede">{{scheduled.features.1.body}}</span>
-              </div>
-            </li>
-            <li class="flex gap-3">
-              <!-- @icon fares -->
-              <div>
-                <span class="font-semibold">{{scheduled.features.2.term}}</span>
-                <span class="lede">{{scheduled.features.2.body}}</span>
-              </div>
-            </li>
-            <li class="flex gap-3">
-              <!-- @icon flexible -->
-              <div>
-                <span class="font-semibold">{{scheduled.features.3.term}}</span>
-                <span class="lede">{{scheduled.features.3.body}}</span>
-              </div>
-            </li>
-            <li class="flex gap-3">
-              <!-- @icon pathways -->
-              <div>
-                <span class="font-semibold">{{scheduled.features.4.term}}</span>
-                <span class="lede">{{scheduled.features.4.body}}</span>
-              </div>
-            </li>
-          </ul>
-          <p class="mt-8">
-            <a class="btn btn-outline" href="{{href:scheduleReference}}"
-              >{{links.scheduleReference}}</a
-            >
-          </p>
-        </div>
-        <div data-scene="timetable"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Section 3: realtime information -->
-  <section id="realtime" class="section pin-track pin-track-long">
-    <div class="pin">
-      <div class="mx-auto w-full max-w-6xl px-6 grid gap-8 md:grid-cols-2 items-center">
-        <div>
-          <p class="eyebrow">{{realtime.eyebrow}}</p>
-          <h2 class="mt-4 text-2xl md:text-4xl font-semibold tracking-tight">
-            {{realtime.heading}}
-          </h2>
-          <p class="lede mt-4">
-            {{realtime.body}}
-          </p>
-          <ul class="mt-6 space-y-3">
-            <li class="flex gap-3">
-              <!-- @icon vehicle-position -->
-              <div>
-                <span class="font-semibold">{{realtime.beats.0.term}}</span>
-                <span class="lede">{{realtime.beats.0.body}}</span>
-              </div>
-            </li>
-            <li class="flex gap-3">
-              <!-- @icon trip-update -->
-              <div>
-                <span class="font-semibold">{{realtime.beats.1.term}}</span>
-                <span class="lede">{{realtime.beats.1.body}}</span>
-              </div>
-            </li>
-            <li class="flex gap-3">
-              <!-- @icon service-alert -->
-              <div>
-                <span class="font-semibold">{{realtime.beats.2.term}}</span>
-                <span class="lede">{{realtime.beats.2.body}}</span>
-              </div>
-            </li>
-          </ul>
-          <p class="mt-8">
-            <a class="btn btn-outline" href="{{href:realtimeReference}}"
-              >{{links.realtimeReference}}</a
-            >
-          </p>
-        </div>
-        <div data-scene="realtime-phone"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Section 4: the editor, page one. Pinned, so the four-act flow scrubs
-       while the graphic is held in the middle of the screen. -->
-  <section id="editor" class="section pin-track pin-track-long">
-    <div class="pin">
-      <div class="mx-auto w-full max-w-3xl px-6">
-        <p class="eyebrow">{{editor.eyebrow}}</p>
-        <h2 class="mt-4 text-2xl md:text-4xl font-semibold tracking-tight">
-          {{editor.heading}}
-        </h2>
-        <p class="lede mt-4">
-          {{editor.body}}
-        </p>
-        <div class="mt-8" data-scene="editor-cta"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Section 4b: the editor, page two -->
-  <section id="editor-operations" class="section py-32">
-    <div class="mx-auto w-full max-w-4xl px-6">
-      <div class="reveal">
-        <p class="eyebrow">{{editor.eyebrow}}</p>
-        <h2 class="mt-4 text-2xl md:text-4xl font-semibold tracking-tight">
-          {{editor.operationsHeading}}
-        </h2>
-        <p class="lede mt-4">
-          {{editor.operationsBody}}
-        </p>
-      </div>
-      <div class="mt-10" data-scene="editor-tools"></div>
-      <div class="mt-10">
-        <a class="btn btn-primary btn-lg" href="{{href:editor}}">{{links.editor}}</a>
-        <p class="lede mt-8 text-sm">{{editor.chipsLabel}}</p>
-        <!-- @feeds editor -->
-      </div>
-    </div>
-  </section>
-
-  <!-- Section 5: the visualizer -->
-  <section id="visualizer" class="section py-32">
-    <div class="mx-auto w-full max-w-4xl px-6">
-      <div class="reveal">
-        <p class="eyebrow">{{visualizer.eyebrow}}</p>
-        <h2 class="mt-4 text-2xl md:text-4xl font-semibold tracking-tight">
-          {{visualizer.heading}}
-        </h2>
-        <p class="lede mt-4">
-          {{visualizer.body}}
-        </p>
-        <ul class="lede mt-6 space-y-3">
-          <li class="flex gap-3">
-            <!-- @icon map-vehicles -->
-            <div>{{visualizer.features.0}}</div>
-          </li>
-          <li class="flex gap-3">
-            <!-- @icon trip-update -->
-            <div>{{visualizer.features.1}}</div>
-          </li>
-          <li class="flex gap-3">
-            <!-- @icon service-alert -->
-            <div>{{visualizer.features.2}}</div>
-          </li>
-          <li class="flex gap-3">
-            <!-- @icon catalog -->
-            <div>{{visualizer.features.3}}</div>
-          </li>
-        </ul>
-      </div>
-      <div class="mt-10" data-scene="visualizer-inspector"></div>
-      <div class="mt-10">
-        <a class="btn btn-primary btn-lg" href="{{href:visualizer}}">{{links.visualizer}}</a>
-        <p class="lede mt-8 text-sm">{{visualizer.chipsLabel}}</p>
-        <!-- @feeds visualizer -->
-        <p class="lede mt-6 text-sm">
-          {{visualizer.pickBefore}}
-          <a class="link" href="{{href:feedMap}}">{{visualizer.pickLink}}</a>
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <!-- Section 6: the manager -->
-  <section id="manager" class="section pin-track">
-    <div class="pin">
-      <div class="mx-auto w-full max-w-6xl px-6 grid gap-10 md:grid-cols-2 items-center">
-        <div>
-          <p class="eyebrow">{{manager.eyebrow}}</p>
-          <h2 class="mt-4 text-2xl md:text-4xl font-semibold tracking-tight">
-            {{manager.heading}}
-          </h2>
-          <p class="lede mt-4">
-            <span class="mono">manage.rt.gtfs.zone</span> {{manager.body}}
-          </p>
-          <ul class="mt-6 space-y-3 text-sm">
-            <li class="flex gap-3">
-              <!-- @icon feeds -->
-              <div>
-                <span class="font-semibold">{{manager.features.0.term}}</span>
-                <span class="lede">{{manager.features.0.body}}</span>
-              </div>
-            </li>
-            <li class="flex gap-3">
-              <!-- @icon service-alert -->
-              <div>
-                <span class="font-semibold">{{manager.features.1.term}}</span>
-                <span class="lede">{{manager.features.1.body}}</span>
-              </div>
-            </li>
-            <li class="flex gap-3">
-              <!-- @icon vehicle-tracking -->
-              <div>
-                <span class="font-semibold">{{manager.features.2.term}}</span>
-                <span class="lede">{{manager.features.2.body}}</span>
-              </div>
-            </li>
-            <li class="flex gap-3">
-              <!-- @icon trip-update -->
-              <div>
-                <span class="font-semibold">{{manager.features.3.term}}</span>
-                <span class="lede">{{manager.features.3.body}}</span>
-              </div>
-            </li>
-            <li class="flex gap-3">
-              <!-- @icon people -->
-              <div>
-                <span class="font-semibold">{{manager.features.4.term}}</span>
-                <span class="lede">{{manager.features.4.body}}</span>
-              </div>
-            </li>
-          </ul>
-          <div class="mt-8">
-            <a class="btn btn-primary" href="{{href:manager}}">{{links.manager}}</a>
-          </div>
-        </div>
-        <div>
-          <div data-scene="alert-broadcast"></div>
-          <div class="mt-6">
-            <p class="eyebrow">{{manager.hardwareLabel}}</p>
-            <ul class="lede mt-3 space-y-3 text-sm">
-              <li class="flex gap-3">
-                <!-- @icon satellite -->
-                <div>
-                  {{manager.builtOn}}
-                  <a class="link" href="{{href:traccar}}">Traccar</a>{{manager.builtOnAfter}}
-                </div>
-              </li>
-              <li class="flex gap-3">
-                <!-- @icon tracker -->
-                <div>
-                  {{manager.devices}}
-                  <a class="link" href="{{href:traccarDevices}}">{{links.traccarDevices}}</a>.
-                </div>
-              </li>
-              <li class="flex gap-3">
-                <!-- @icon phone -->
-                <div>
-                  {{manager.phone}}
-                </div>
-              </li>
-            </ul>
-          </div>
+          <p>{{gtfs.realtime}}</p>
+          <a class="link link-primary mt-2 inline-block" href="{{href:realtimeReference}}">{{gtfs.realtimeReference}}</a>
         </div>
       </div>
+      <a class="btn btn-outline btn-sm mt-8" href="{{href:gtfs}}">{{gtfs.learnMore}}</a>
     </div>
   </section>
 
-  <!-- Section 7: publish -->
-  <section id="publish" class="section py-32">
-    <div class="mx-auto w-full max-w-5xl px-6">
-      <div class="reveal max-w-2xl">
-        <p class="eyebrow">{{publish.eyebrow}}</p>
-        <h2 class="mt-4 text-2xl md:text-4xl font-semibold tracking-tight">
-          {{publish.heading}}
-        </h2>
-        <p class="lede mt-4">
-          {{publish.body}}
-        </p>
+  <section id="open-source" class="scroll-mt-16 border-t border-base-300">
+    <div class="mx-auto max-w-6xl px-4 py-16">
+      <h2 class="text-3xl font-bold tracking-tight">{{openSource.heading}}</h2>
+      <p class="mt-4 max-w-3xl">{{openSource.body}}</p>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a class="btn btn-outline btn-sm" href="{{href:source}}">{{openSource.source}}</a>
+        <a class="btn btn-outline btn-sm" href="{{href:newIssue}}">{{openSource.newIssue}}</a>
       </div>
-      <div class="mt-10" data-scene="publish"></div>
-      <p class="eyebrow mt-10">{{publish.destinationsLabel}}</p>
-      <ul class="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-        <li><a class="link" href="{{href:googleMaps}}">Google Maps</a></li>
-        <li><a class="link" href="{{href:appleMaps}}">Apple Maps</a></li>
-        <li><a class="link" href="{{href:transitApp}}">Transit</a></li>
-        <li><a class="link" href="{{href:motis}}">Motis</a></li>
-      </ul>
     </div>
   </section>
 
-  <!-- Section 8: open source -->
-  <section id="open-source" class="section py-32">
-    <div class="mx-auto w-full max-w-5xl px-6">
-      <div class="reveal max-w-2xl">
-        <p class="eyebrow">{{openSource.eyebrow}}</p>
-        <h2 class="mt-4 text-2xl md:text-4xl font-semibold tracking-tight">
-          {{openSource.heading}}
-        </h2>
-      </div>
-      <ul class="mt-10 grid gap-8 md:grid-cols-3">
-        <li>
-          <svg
-            class="os-glyph"
-            viewBox="0 0 32 32"
-            width="32"
-            height="32"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M16 3 5 7v9c0 6.2 4.5 11.1 11 13 6.5-1.9 11-6.8 11-13V7Z" />
-            <path d="m11 16 3.5 3.5L21 13" />
-          </svg>
-          <p class="mt-4 font-semibold">{{openSource.points.0.title}}</p>
-          <p class="lede mt-1 text-sm">{{openSource.points.0.body}}</p>
-        </li>
-        <li>
-          <svg
-            class="os-glyph"
-            viewBox="0 0 32 32"
-            width="32"
-            height="32"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <rect x="4" y="5" width="24" height="9" rx="2" />
-            <rect x="4" y="18" width="24" height="9" rx="2" />
-            <path d="M9 9.5h.01M9 22.5h.01M13 9.5h6M13 22.5h6" />
-          </svg>
-          <p class="mt-4 font-semibold">{{openSource.points.1.title}}</p>
-          <p class="lede mt-1 text-sm">{{openSource.points.1.body}}</p>
-        </li>
-        <li>
-          <svg
-            class="os-glyph"
-            viewBox="0 0 32 32"
-            width="32"
-            height="32"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <circle cx="12" cy="11" r="4.5" />
-            <circle cx="22" cy="13" r="3.5" />
-            <path d="M4 25c0-4.4 3.6-7 8-7s8 2.6 8 7" />
-            <path d="M22 19c3.4 0 6 2 6 5.5" />
-          </svg>
-          <p class="mt-4 font-semibold">{{openSource.points.2.title}}</p>
-          <p class="lede mt-1 text-sm">{{openSource.points.2.body}}</p>
-        </li>
-      </ul>
-      <p class="mt-10">
-        <a class="btn btn-outline" href="{{href:source}}">
-          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor">
-            <path
-              fill-rule="evenodd"
-              d="M11.75 2.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm-2.25.75a2.25 2.25 0 1 1 3 2.122V6A2.5 2.5 0 0 1 10 8.5H6a1 1 0 0 0-1 1v1.128a2.251 2.251 0 1 1-1.5 0V5.372a2.25 2.25 0 1 1 1.5 0v1.836A2.492 2.492 0 0 1 6 7h4a1 1 0 0 0 1-1v-.628A2.25 2.25 0 0 1 9.5 3.25ZM4.25 12a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5ZM3.5 3.25a.75.75 0 1 1 1.5 0 .75.75 0 0 1-1.5 0Z"
-            />
-          </svg>
-          {{links.source}}
-        </a>
-      </p>
+  <section id="contact" class="scroll-mt-16 border-t border-base-300 bg-base-200">
+    <div class="mx-auto max-w-6xl px-4 py-16">
+      <h2 class="text-3xl font-bold tracking-tight">{{contact.heading}}</h2>
+      <p class="mt-4 max-w-3xl">{{contact.body}}</p>
+      <a class="link link-primary mt-4 inline-block font-mono text-lg" href="{{href:contact}}">inquiry@gtfs.zone</a>
     </div>
   </section>
-
-  <!-- Section 9: get in touch -->
-  <section id="contact" class="section py-32">
-    <div class="mx-auto w-full max-w-3xl px-6">
-      <p class="eyebrow">{{contact.eyebrow}}</p>
-      <h2 class="mt-4 text-2xl md:text-4xl font-semibold tracking-tight">{{contact.heading}}</h2>
-      <p class="lede mt-4">{{contact.body}}</p>
-      <p class="mt-6 text-xl md:text-2xl">
-        <a class="mono" href="{{href:contact}}">inquiry@gtfs.zone</a>
-      </p>
-      <p class="lede mt-4">
-        {{contact.bug}}
-        <a href="{{href:newIssue}}">{{contact.bugLink}}</a>{{contact.bugAfter}}
-      </p>
-    </div>
-  </section>
-
-  <footer class="section border-t px-6 py-10" style="border-color: var(--grid)">
-    <div class="mx-auto flex w-full max-w-3xl flex-wrap items-center gap-6 text-sm">
-      <a href="{{href:editor}}">{{footer.editor}}</a>
-      <a href="{{href:visualizer}}">{{footer.visualizer}}</a>
-      <a href="{{href:feedMap}}">{{footer.feedMap}}</a>
-      <a href="{{href:manager}}">{{footer.manager}}</a>
-      <a href="{{href:source}}">{{footer.source}}</a>
-      <a href="{{href:gtfs}}">gtfs.org</a>
-      <a href="{{href:newIssue}}">{{links.newIssue}}</a>
-      <span class="lede ml-auto">gtfs.zone <span class="mono">v<!-- @version --></span></span>
-    </div>
-  </footer>
 </main>
+
+<footer class="border-t border-base-300">
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-8 text-sm">
+    <!-- @tool-links -->
+    <a class="link link-hover" href="{{href:source}}">{{footer.source}}</a>
+    <a class="link link-hover" href="{{href:gtfs}}">gtfs.org</a>
+    <span class="ml-auto opacity-70">gtfs.zone <span class="font-mono">v<!-- @version --></span></span>
+  </div>
+</footer>

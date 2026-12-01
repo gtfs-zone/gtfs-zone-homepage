@@ -4,12 +4,20 @@ import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import type { Copy } from './src/content/copy';
 import { editorLink, feeds, visualizerLink } from './src/content/feeds';
-import { icons } from './src/content/icons';
 import { links } from './src/content/links';
 import { structuredData } from './src/content/structured-data';
 import {
+  betaTools,
+  SCREENSHOTS_BASE,
+  stableTools,
+  toolCopy,
+  type Shot,
+  type ToolId,
+} from './src/content/tools';
+import {
   catalogs,
   DEFAULT_LOCALE,
+  fill,
   LOCALE_ALIASES,
   localeInfo,
   LOCALES,
@@ -17,29 +25,32 @@ import {
 } from './src/i18n/catalogs';
 import { localeRedirect } from './src/i18n/preference';
 
-// The body markup lives in src/page.html and is inlined here, and the feed chips
-// are generated from feeds.ts so the editor list and the visualizer list cannot
-// drift from each other.
+// The body markup lives in src/page.html and is inlined here; the tool cards
+// are generated from web-common's tools.json (src/content/tools.ts).
 //
 // index.html is rendered once per locale: `/` (English), `/fr/`, `/fr-ca/`,
 // `/de/` and `/de-ch/` (see src/i18n/catalogs.ts). The other locales' pages have
 // no file of their own; each is index.html served under <path>/index.html, and
 // the passes below pick the locale from the page's path.
 //
-// Ten passes, in order:
+// Passes, in order:
 //   1. @include:         inline the body markup
-//   2. @feeds:           expand the generated feed chip lists
-//   3. @icon:            expand a list glyph from icons.ts, so a mark is defined once
-//   4. @version:         stamp the build version from git tags
-//   5. @jsonld:          emit the schema.org JSON-LD from structured-data.ts
-//   6. @alternates:      emit the hreflang links and og:locale:alternate tags
-//   7. @locale-redirect: on the default locale's page, send another preference to its page
-//   8. @locales:         emit the language switcher's links
-//   9. {{...}}:          fill copy from the locale's catalog, URLs from links.ts and
+//   2. @tools:           a card per stable tool, with its screenshot
+//      @beta-tools:      a compact row per beta tool
+//      @tool-links:      a footer link per stable tool
+//   3. @version:         stamp the build version from git tags
+//   4. @jsonld:          emit the schema.org JSON-LD from structured-data.ts
+//   5. @alternates:      emit the hreflang links and og:locale:alternate tags
+//   6. @locale-redirect: on the default locale's page, send another preference to its page
+//   7. @locales:         emit the language switcher's links
+//   8. {{...}}:          fill copy from the locale's catalog, URLs from links.ts and
 //                          per-page values, then assert no marker is left
-//  10. new-tab:          stamp target/rel on every external anchor, then assert none
-//                          were missed. This is what makes the rule unforgettable: no
-//                          author has to remember it per-anchor.
+//   9. new-tab:          stamp target/rel on every external anchor, then assert none
+//                          were missed
+//
+// The screenshots plugin fetches every card's shot from data.gtfs.zone at
+// startup, serves them in dev and emits them into the bundle; a missing shot
+// fails the build.
 
 const SITE = 'https://gtfs.zone';
 
@@ -54,38 +65,149 @@ function escapeHtml(s: string): string {
     .replace(/"/g, '&quot;');
 }
 
-function chips(kind: 'editor' | 'visualizer', copy: Copy): string {
-  const href = kind === 'editor' ? editorLink : visualizerLink;
-  // The same feed appears in both lists, so each link states its destination
-  // off-screen: identical link text pointing at two targets reads as one link.
+const SHOT_THEMES = ['light', 'dark'] as const;
+const SHOT_FORMATS = ['avif', 'webp'] as const;
+// Size of the shots the screenshots workflow takes.
+const SHOT_WIDTH = 1600;
+const SHOT_HEIGHT = 1000;
+
+/** Site path of a shot file, e.g. /shots/edit/05-route-red-dark.webp. */
+function shotPath(shot: Shot, theme: string, format: string): string {
+  return `/shots/${shot.app}/${shot.slug}-${theme}.${format}`;
+}
+
+/** Every shot file the cards use: site path to its data.gtfs.zone URL. */
+function shotSources(): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const { shot } of stableTools) {
+    for (const theme of SHOT_THEMES) {
+      for (const format of SHOT_FORMATS) {
+        out.set(
+          shotPath(shot, theme, format),
+          `${SCREENSHOTS_BASE}/${shot.app}/latest/${theme}/${shot.slug}.${format}`
+        );
+      }
+    }
+  }
+  return out;
+}
+
+// Both themes' pictures; CSS hides the inactive one (src/styles/main.css).
+function shotMarkup(shot: Shot, alt: string): string {
+  return SHOT_THEMES.map(
+    (theme) => `<picture class="shot-${theme}">
+          <source type="image/avif" srcset="${shotPath(shot, theme, 'avif')}" />
+          <img src="${shotPath(shot, theme, 'webp')}" alt="${escapeHtml(alt)}" width="${SHOT_WIDTH}" height="${SHOT_HEIGHT}" loading="lazy" decoding="async" class="block h-auto w-full" />
+        </picture>`
+  ).join('\n        ');
+}
+
+/** The real-feed links under the editor and visualizer cards. */
+function feedLinks(id: ToolId, copy: Copy): string {
+  if (id !== 'edit' && id !== 'viz-rt') {
+    return '';
+  }
+  const href = id === 'edit' ? editorLink : visualizerLink;
+  // The same feed appears under both cards, so each link states its
+  // destination off-screen.
   const destination =
-    kind === 'editor'
+    id === 'edit'
       ? copy.feeds.editorDestination
       : copy.feeds.visualizerDestination;
   const items = feeds
     .map(
-      (feed) => `    <li>
-      <a class="chip block h-full p-4" href="${escapeHtml(href(feed))}">
-        <span class="font-semibold">${escapeHtml(feed.name)}</span>
-        <span class="lede mt-1 block text-sm">${escapeHtml(copy.feeds[feed.id])}</span>
-        <span class="sr-only-desc">, ${escapeHtml(destination)}</span>
-      </a>
-    </li>`
+      (feed) =>
+        `<li><a class="btn btn-outline btn-xs" href="${escapeHtml(href(feed))}">${escapeHtml(feed.name)}<span class="sr-only">, ${escapeHtml(destination)}</span></a></li>`
     )
-    .join('\n');
-  return `<ul class="mt-4 grid gap-3 md:grid-cols-3" data-feed-chips="${kind}">\n${items}\n  </ul>`;
+    .join('');
+  return `<p class="mt-2 text-sm opacity-80">${escapeHtml(copy.tools.feedsLabel)}</p>
+        <ul class="flex flex-wrap gap-2">${items}</ul>`;
 }
 
-// Decorative, so aria-hidden and no role.
-function icon(name: string): string {
-  const paths = icons[name];
-  if (!paths)
-    throw new Error(`@icon ${name}: no such glyph in src/content/icons.ts`);
-  return (
-    '<svg class="list-glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" ' +
-    'fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" ' +
-    `stroke-linejoin="round">${paths}</svg>`
-  );
+function toolCards(copy: Copy): string {
+  const cards = stableTools.map(({ tool, shot }) => {
+    const { name, body } = toolCopy(copy, tool.id);
+    const alt = fill(copy.tools.shotAlt, {
+      name: toolCopy(copy, shot.shows).name,
+    });
+    return `<li class="card overflow-hidden border border-base-300 bg-base-100">
+      <figure class="border-b border-base-300 bg-base-200">
+        ${shotMarkup(shot, alt)}
+      </figure>
+      <div class="card-body">
+        <h3 class="card-title flex-wrap">${escapeHtml(name)} <span class="font-mono text-sm font-normal opacity-70">${escapeHtml(tool.host)}</span></h3>
+        <p>${escapeHtml(body)}</p>
+        ${feedLinks(tool.id, copy)}
+        <div class="card-actions mt-4">
+          <a class="btn btn-primary btn-sm" href="${escapeHtml(tool.url)}">${escapeHtml(fill(copy.tools.open, { host: tool.host }))}</a>
+        </div>
+      </div>
+    </li>`;
+  });
+  return `<ul class="mt-8 grid gap-6 md:grid-cols-2">\n    ${cards.join('\n    ')}\n  </ul>`;
+}
+
+function betaToolRows(copy: Copy): string {
+  const rows = betaTools.map((tool) => {
+    const { name, body } = toolCopy(copy, tool.id);
+    return `<li class="rounded-box border border-base-300 p-4">
+      <p class="flex flex-wrap items-center gap-2">
+        <a class="link font-semibold" href="${escapeHtml(tool.url)}">${escapeHtml(tool.host)}</a>
+        <span class="badge badge-warning badge-sm">${escapeHtml(copy.tools.beta)}</span>
+      </p>
+      <p class="mt-1 text-sm"><span class="font-medium">${escapeHtml(name)}:</span> ${escapeHtml(body)}</p>
+    </li>`;
+  });
+  return `<ul class="mt-4 grid gap-4 md:grid-cols-2">\n    ${rows.join('\n    ')}\n  </ul>`;
+}
+
+function toolLinks(copy: Copy): string {
+  return stableTools
+    .map(
+      ({ tool }) =>
+        `<a class="link link-hover" href="${escapeHtml(tool.url)}">${escapeHtml(toolCopy(copy, tool.id).name)}</a>`
+    )
+    .join('\n    ');
+}
+
+/**
+ * Fetches every card's shot once at startup (build and dev), serves them in
+ * dev and emits them into the bundle. A missing shot fails the build.
+ */
+function screenshots(): Plugin {
+  const files = new Map<string, Buffer>();
+  return {
+    name: 'screenshots',
+    async buildStart() {
+      await Promise.all(
+        [...shotSources()].map(async ([path, url]) => {
+          const res = await fetch(url);
+          if (!res.ok) {
+            throw new Error(`[screenshots] ${url}: HTTP ${res.status}`);
+          }
+          files.set(path, Buffer.from(await res.arrayBuffer()));
+        })
+      );
+      console.log(`[screenshots] fetched ${files.size} shots`);
+    },
+    generateBundle() {
+      for (const [path, source] of files) {
+        this.emitFile({ type: 'asset', fileName: path.slice(1), source });
+      }
+    },
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const path = (req.url ?? '').split(/[?#]/)[0];
+        const file = files.get(path);
+        if (!file) {
+          next();
+          return;
+        }
+        const type = path.endsWith('.avif') ? 'image/avif' : 'image/webp';
+        res.setHeader('Content-Type', type).end(file);
+      });
+    },
+  };
 }
 
 // Build version, read from git tags the same way the editor reads it. Exactly on
@@ -176,7 +298,8 @@ function alternates(locale: Locale): string {
 function localeLinks(locale: Locale): string {
   return LOCALES.map((l) => {
     const { path, name } = localeInfo[l];
-    const current = l === locale ? ' aria-current="page"' : '';
+    const current =
+      l === locale ? ' class="menu-active" aria-current="page"' : '';
     return `<li><a href="${path}" hreflang="${l}" lang="${l}" data-locale-toggle="${l}"${current}>${escapeHtml(name)}</a></li>`;
   }).join('\n    ');
 }
@@ -191,14 +314,13 @@ function sitemap(): string {
     (l) =>
       `  <url>\n    <loc>${SITE}${localeInfo[l].path}</loc>\n${links}\n  </url>`
   );
-  const apps = [
-    'https://edit.gtfs.zone/',
-    'https://viz.rt.gtfs.zone/',
-  ].map((url) => `  <url>\n    <loc>${url}</loc>\n  </url>`);
+  const apps = stableTools.map(
+    ({ tool }) => `  <url>\n    <loc>${tool.url}/</loc>\n  </url>`
+  );
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!-- The apps live on their own hosts and ship their own sitemaps; these
-     cross-domain entries are the extra signal, and are only honored because
-     every host here is verified in Search Console. -->
+     cross-domain entries are the extra signal, honored only for hosts
+     verified in Search Console. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${[...pages, ...apps].join('\n')}
@@ -283,14 +405,11 @@ function buildPage(): Plugin {
             readFileSync(resolve(__dirname, 'src', file), 'utf-8')
         );
 
-        out = out.replace(
-          /<!--\s*@feeds\s+(editor|visualizer)\s*-->/g,
-          (_, kind) => chips(kind as 'editor' | 'visualizer', copy)
+        out = out.replace(/<!--\s*@tools\s*-->/g, () => toolCards(copy));
+        out = out.replace(/<!--\s*@beta-tools\s*-->/g, () =>
+          betaToolRows(copy)
         );
-
-        out = out.replace(/<!--\s*@icon\s+([\w-]+)\s*-->/g, (_, name: string) =>
-          icon(name)
-        );
+        out = out.replace(/<!--\s*@tool-links\s*-->/g, () => toolLinks(copy));
 
         out = out.replace(/<!--\s*@version\s*-->/g, escapeHtml(version));
 
@@ -356,7 +475,7 @@ function buildPage(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [buildPage()],
+  plugins: [screenshots(), buildPage()],
   publicDir: 'public',
   build: {
     outDir: 'dist',

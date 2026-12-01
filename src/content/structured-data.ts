@@ -1,13 +1,15 @@
 // schema.org JSON-LD for the page head, expanded by the @jsonld pass in
-// vite.config.ts once per locale. URLs come from links.ts so they cannot drift
-// from the copy; names and descriptions come from the locale's catalog.
+// vite.config.ts once per locale: the site, the organization, and one
+// WebApplication per stable tool. Names and descriptions come from the
+// locale's catalog, URLs from tools.json.
 
 import type { Copy } from './copy';
 import { CONTACT_EMAIL, links } from './links';
+import { stableTools, toolCopy } from './tools';
 
 const SITE = 'https://gtfs.zone/';
 
-// The apps' canonical URLs end in a slash; links.ts hrefs do not.
+// The apps' canonical URLs end in a slash; tools.json URLs do not.
 const canonical = (href: string): string =>
   href.endsWith('/') ? href : `${href}/`;
 
@@ -34,32 +36,19 @@ export function structuredData(copy: Copy, lang: string): object {
         email: CONTACT_EMAIL,
         sameAs: [links.source],
       },
-      {
+      ...stableTools.map(({ tool }) => ({
         '@type': 'WebApplication',
-        name: copy.meta.editorName,
-        alternateName: 'edit.gtfs.zone',
-        url: canonical(links.editor),
-        description: copy.meta.editorDescription,
+        name: toolCopy(copy, tool.id).name,
+        description: toolCopy(copy, tool.id).body,
+        alternateName: tool.host,
+        url: canonical(tool.url),
         applicationCategory: 'DeveloperApplication',
         operatingSystem: 'Any',
         browserRequirements: copy.meta.requiresJs,
         isAccessibleForFree: true,
         offers: free,
         publisher: { '@id': `${SITE}#org` },
-      },
-      {
-        '@type': 'WebApplication',
-        name: copy.meta.visualizerName,
-        alternateName: 'viz.rt.gtfs.zone',
-        url: canonical(links.visualizer),
-        description: copy.meta.visualizerDescription,
-        applicationCategory: 'DeveloperApplication',
-        operatingSystem: 'Any',
-        browserRequirements: copy.meta.requiresJs,
-        isAccessibleForFree: true,
-        offers: free,
-        publisher: { '@id': `${SITE}#org` },
-      },
+      })),
     ],
   };
 }
