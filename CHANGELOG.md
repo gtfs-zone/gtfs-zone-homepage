@@ -1,3 +1,9 @@
+## v0.12.0 (2026-12-01)
+
+### Feat
+
+- **feeds**: link Amtrak to the amtrak-gtfs mirror
+
 ## v0.11.0 (2026-10-28)
 
 ### Feat
