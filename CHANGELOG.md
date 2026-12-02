@@ -1,3 +1,14 @@
+## v0.13.0 (2026-12-02)
+
+### Feat
+
+- sites section with its catalog links, and own shots for viz.rt, diff and accuracy.rt
+- rewrite the homepage as a plain tools page
+
+### Fix
+
+- **deps**: pin gtfs-zone-web-common to v7.28.0
+
 ## v0.12.0 (2026-12-01)
 
 ### Feat
