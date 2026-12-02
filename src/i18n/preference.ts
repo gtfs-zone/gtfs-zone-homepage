@@ -96,7 +96,7 @@ export function localeRedirect(
       }
     }
   }
-  if (preferred && paths[preferred] !== '/') {
+  if (preferred && paths[preferred] !== location.pathname) {
     location.replace(paths[preferred] + location.search + location.hash);
   }
 }

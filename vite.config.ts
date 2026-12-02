@@ -2,6 +2,7 @@ import { defineConfig, type Plugin } from 'vite';
 import { execSync } from 'child_process';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
+import process from 'process';
 import type { Copy } from './src/content/copy';
 import { editorLink, feeds, visualizerLink } from './src/content/feeds';
 import { links } from './src/content/links';
@@ -55,6 +56,14 @@ import { localeRedirect } from './src/i18n/preference';
 
 const SITE = 'https://gtfs.zone';
 
+// The deploy workflow builds kept versions with BASE_PATH=/v/<version>/.
+const BASE = process.env.BASE_PATH ?? '/';
+
+/** A root-relative site path such as /fr/ under the build's base. */
+function withBase(path: string): string {
+  return BASE + path.slice(1);
+}
+
 const EXTERNAL_ANCHOR =
   /<a\s([^>]*?)href="((?:https?:|mailto:)[^"]*)"([^>]*?)>/g;
 
@@ -98,8 +107,8 @@ function shotSources(): Map<string, string> {
 function shotMarkup(shot: Shot, alt: string): string {
   return SHOT_THEMES.map(
     (theme) => `<picture class="shot-${theme}">
-          <source type="image/avif" srcset="${shotPath(shot, theme, 'avif')}" />
-          <img src="${shotPath(shot, theme, 'webp')}" alt="${escapeHtml(alt)}" width="${SHOT_WIDTH}" height="${SHOT_HEIGHT}" loading="lazy" decoding="async" class="block h-auto w-full" />
+          <source type="image/avif" srcset="${withBase(shotPath(shot, theme, 'avif'))}" />
+          <img src="${withBase(shotPath(shot, theme, 'webp'))}" alt="${escapeHtml(alt)}" width="${SHOT_WIDTH}" height="${SHOT_HEIGHT}" loading="lazy" decoding="async" class="block h-auto w-full" />
         </picture>`
   ).join('\n        ');
 }
@@ -328,7 +337,7 @@ function localeLinks(locale: Locale): string {
     const { path, name } = localeInfo[l];
     const current =
       l === locale ? ' class="menu-active" aria-current="page"' : '';
-    return `<li><a href="${path}" hreflang="${l}" lang="${l}" data-locale-toggle="${l}"${current}>${escapeHtml(name)}</a></li>`;
+    return `<li><a href="${withBase(path)}" hreflang="${l}" lang="${l}" data-locale-toggle="${l}"${current}>${escapeHtml(name)}</a></li>`;
   }).join('\n    ');
 }
 
@@ -456,7 +465,7 @@ function buildPage(): Plugin {
         out = out.replace(/<!--\s*@locale-redirect\s*-->/g, () => {
           if (locale !== DEFAULT_LOCALE) return '';
           const paths = Object.fromEntries(
-            LOCALES.map((l) => [l, localeInfo[l].path])
+            LOCALES.map((l) => [l, withBase(localeInfo[l].path)])
           );
           return `<script>(${localeRedirect.toString()})(${JSON.stringify(paths)}, ${JSON.stringify(LOCALE_ALIASES)});</script>`;
         });
@@ -505,6 +514,7 @@ function buildPage(): Plugin {
 
 export default defineConfig({
   plugins: [screenshots(), buildPage()],
+  base: BASE,
   publicDir: 'public',
   build: {
     outDir: 'dist',

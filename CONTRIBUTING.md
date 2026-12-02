@@ -80,7 +80,7 @@ It runs `cz bump`, which:
 then pushes the commit and the tag. `main` only takes pull requests, so a
 local `cz bump` cannot be pushed; the workflow bypasses that rule.
 
-The tag push starts `.github/workflows/pages.yml`, which builds the site and publishes it to GitHub Pages at <https://gtfs.zone>.
+The tag push starts `.github/workflows/deploy.yml`, which builds the site and deploys it to its Cloudflare Worker at <https://gtfs.zone>. Pull requests get a preview deploy.
 
 ## Development Workflow
 
