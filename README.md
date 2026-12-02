@@ -112,5 +112,8 @@ gh workflow run release.yml
 
 The Release workflow runs `cz bump` on `main` (updates `package.json` and
 `CHANGELOG.md`, commits, tags `vX.Y.Z`) and pushes the commit and the tag. The
-tag push starts `.github/workflows/pages.yml`, which typechecks, builds and
-publishes `dist/` to GitHub Pages.
+tag push starts `.github/workflows/deploy.yml`, which checks, builds and
+deploys `dist/` to the `gtfs-zone-homepage` Cloudflare Worker (`wrangler.jsonc`).
+Pull requests get a preview on workers.dev, and kept builds are served under
+`/v/<version>/` (built with `BASE_PATH=/v/<version>/`). The Worker and its
+domain are in gtfs-zone-infra's `tofu/apps.tf`.
