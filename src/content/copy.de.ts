@@ -17,6 +17,7 @@ export const copy: Copy = {
   },
   nav: {
     tools: 'Werkzeuge',
+    data: 'Daten ansehen',
     gtfs: 'GTFS',
     openSource: 'Open Source',
     contact: 'Kontakt',
@@ -29,12 +30,11 @@ export const copy: Copy = {
   },
   tools: {
     heading: 'Werkzeuge',
-    body: 'Jedes Werkzeug ist eine eigene Website. Alle sind kostenlos und Open Source.',
     open: '{host} öffnen',
     shotAlt: 'Bildschirmfoto: {name}',
     feedsLabel: 'Mit einem echten Feed ausprobieren:',
-    inProgressHeading: 'In Arbeit',
-    inProgressBody: 'Öffentlich, aber noch nicht fertig. Mit Ecken und Kanten.',
+    // Tooltip on a Beta badge.
+    betaHint: 'Öffentlich, aber noch nicht fertig. Mit Ecken und Kanten.',
     beta: 'Beta',
     edit: {
       name: 'GTFS-Editor',
@@ -60,6 +60,17 @@ export const copy: Copy = {
       name: 'Echtzeit-Verwaltung',
       body: 'Einen eigenen GTFS-Realtime-Feed betreiben: Tracker, Fahrzeugpositionen, Fahrtaktualisierungen und Störungsmeldungen. Konto nötig.',
     },
+  },
+  data: {
+    heading: 'Daten ansehen',
+    download: 'Kombinierten Katalog herunterladen',
+    // After the download button; {size} is the file size, e.g. 10 MB.
+    downloadSize: '(feeds.json, etwa {size})',
+    catalogs: 'Erstellt aus diesen öffentlichen Feed-Katalogen:',
+    // The NTD's GTFS weblinks dataset.
+    ntd: 'National Transit Database (FTA, USA)',
+    open: 'sites.gtfs.zone öffnen',
+    sources: 'Wie die Kataloge zusammengeführt werden',
   },
   feeds: {
     editorDestination: 'im Editor öffnen',

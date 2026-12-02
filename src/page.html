@@ -3,7 +3,7 @@
      catalog in src/content/, every URL an href marker filled from
      src/content/links.ts, so the page reads fine with JS disabled.
 
-     `@tools` and `@beta-tools` are expanded from tools.json by the vite
+     `@tools` (from tools.json) and `@catalog` are expanded by the vite
      plugin. Every external anchor gets target="_blank"
      rel="noopener noreferrer" stamped on it by the same plugin, which fails
      the build if an anchor escapes. -->
@@ -17,6 +17,7 @@
     <nav class="ml-6 hidden md:block" aria-label="{{nav.tools}}">
       <ul class="menu menu-horizontal gap-1 p-0">
         <li><a href="#tools">{{nav.tools}}</a></li>
+        <li><a href="#data">{{nav.data}}</a></li>
         <li><a href="#gtfs">{{nav.gtfs}}</a></li>
         <li><a href="#open-source">{{nav.openSource}}</a></li>
         <li><a href="#contact">{{nav.contact}}</a></li>
@@ -57,7 +58,7 @@
 </header>
 
 <main id="top">
-  <section class="border-b border-base-300">
+  <section class="border-b border-base-300 bg-linear-to-br from-primary/15 via-base-200 to-secondary/10">
     <div class="mx-auto max-w-6xl px-4 py-16 md:py-24">
       <h1 class="max-w-3xl text-4xl font-bold tracking-tight md:text-5xl">{{hero.heading}}</h1>
       <p class="mt-4 max-w-2xl text-lg opacity-80">{{hero.body}}</p>
@@ -71,16 +72,30 @@
   <section id="tools" class="scroll-mt-16">
     <div class="mx-auto max-w-6xl px-4 py-16">
       <h2 class="text-3xl font-bold tracking-tight">{{tools.heading}}</h2>
-      <p class="mt-2 opacity-80">{{tools.body}}</p>
       <!-- @tools -->
-
-      <h3 class="mt-16 text-xl font-semibold">{{tools.inProgressHeading}}</h3>
-      <p class="mt-1 text-sm opacity-80">{{tools.inProgressBody}}</p>
-      <!-- @beta-tools -->
     </div>
   </section>
 
-  <section id="gtfs" class="scroll-mt-16 border-t border-base-300 bg-base-200">
+  <section id="data" class="scroll-mt-16 bg-base-200">
+    <div class="mx-auto max-w-6xl px-4 py-16">
+      <h2 class="text-3xl font-bold tracking-tight">{{data.heading}}</h2>
+      <p class="mt-4 max-w-3xl">{{tools.sites.body}}</p>
+      <p class="mt-6">{{data.catalogs}}</p>
+      <ul class="mt-2 list-disc pl-6">
+        <li><a class="link link-primary" href="{{href:transitland}}">Transitland Atlas</a></li>
+        <li><a class="link link-primary" href="{{href:mobilityDatabase}}">Mobility Database</a></li>
+        <li><a class="link link-primary" href="{{href:ntd}}">{{data.ntd}}</a></li>
+        <li><a class="link link-primary" href="{{href:transitous}}">Transitous</a></li>
+      </ul>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a class="btn btn-primary btn-sm" href="{{href:sites}}">{{data.open}}</a>
+        <a class="btn btn-outline btn-sm" href="{{href:sitesSources}}">{{data.sources}}</a>
+        <!-- @catalog -->
+      </div>
+    </div>
+  </section>
+
+  <section id="gtfs" class="scroll-mt-16">
     <div class="mx-auto max-w-6xl px-4 py-16">
       <h2 class="text-3xl font-bold tracking-tight">{{gtfs.heading}}</h2>
       <p class="mt-4 max-w-3xl">{{gtfs.body}}</p>
@@ -98,7 +113,7 @@
     </div>
   </section>
 
-  <section id="open-source" class="scroll-mt-16 border-t border-base-300">
+  <section id="open-source" class="scroll-mt-16 bg-base-200">
     <div class="mx-auto max-w-6xl px-4 py-16">
       <h2 class="text-3xl font-bold tracking-tight">{{openSource.heading}}</h2>
       <p class="mt-4 max-w-3xl">{{openSource.body}}</p>
@@ -109,7 +124,7 @@
     </div>
   </section>
 
-  <section id="contact" class="scroll-mt-16 border-t border-base-300 bg-base-200">
+  <section id="contact" class="scroll-mt-16">
     <div class="mx-auto max-w-6xl px-4 py-16">
       <h2 class="text-3xl font-bold tracking-tight">{{contact.heading}}</h2>
       <p class="mt-4 max-w-3xl">{{contact.body}}</p>
@@ -118,7 +133,7 @@
   </section>
 </main>
 
-<footer class="border-t border-base-300">
+<footer class="border-t border-base-300 bg-base-300">
   <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-8 text-sm">
     <!-- @tool-links -->
     <a class="link link-hover" href="{{href:source}}">{{footer.source}}</a>

@@ -30,8 +30,9 @@ devDependency read at build time through its validated `TOOLS`
 - `SHOTS` in `src/content/tools.ts` picks each stable tool's shot. The build
   fetches it from `https://data.gtfs.zone/screenshots/<app>/latest/` (light and
   dark, AVIF and WebP), published by the app's screenshots workflow on a `v*`
-  tag, and **fails** if a shot is missing or a stable tool has none. viz.rt,
-  diff and sites show an editor shot until theirs are published.
+  tag, and **fails** if a shot is missing or a carded tool has none. sites
+  has no card: it is the "Browse the data" section, with its catalog links
+  in `links.ts`.
 - Promoting a tool: set its `status` in web-common's `tools.json`, publish its
   shots, add it to `SHOTS`, and give it a `tools.<id>` entry in every catalog.
 
@@ -46,8 +47,9 @@ paint. Each card carries both themes' shots; CSS shows the active one.
 ## How it fits together
 
 - `src/page.html` is the body markup. A small Vite plugin inlines it into
-  `index.html`, and expands `<!-- @tools -->`, `<!-- @beta-tools -->` and
-  `<!-- @tool-links -->` from the tool list.
+  `index.html`, and expands `<!-- @tools -->` and
+  `<!-- @tool-links -->` from the tool list, and `<!-- @catalog -->` into a
+  download link for `data.gtfs.zone/feeds.json` with its size, read at build.
 - The editor and visualizer cards link real feeds from
   `src/content/feeds.ts`, so both lists come from one feed list.
 - The plugin stamps `target="_blank" rel="noopener noreferrer"` onto every

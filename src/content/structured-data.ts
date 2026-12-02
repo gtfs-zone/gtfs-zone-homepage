@@ -36,7 +36,7 @@ export function structuredData(copy: Copy, lang: string): object {
         email: CONTACT_EMAIL,
         sameAs: [links.source],
       },
-      ...stableTools.map(({ tool }) => ({
+      ...stableTools.map((tool) => ({
         '@type': 'WebApplication',
         name: toolCopy(copy, tool.id).name,
         description: toolCopy(copy, tool.id).body,

@@ -6,11 +6,11 @@ DaisyUI, no framework), deployed to `https://gtfs.zone` from `v*` tags.
 ## Architecture
 
 `index.html` is head only; `vite.config.ts` inlines `src/page.html` as the body,
-expands the `@tools`, `@beta-tools` and `@tool-links` markers from
-web-common's `tools.json`, fetches each card's screenshot from
-`data.gtfs.zone`, and **fails the build** if a shot is missing or an external
-anchor lacks `target="_blank" rel="noopener noreferrer"`. Details in
-[README.md](README.md).
+expands the `@tools` and `@tool-links` markers from web-common's `tools.json`,
+fetches each card's screenshot from `data.gtfs.zone`, reads the combined
+catalog's size for `@catalog`, and **fails the build** if a shot is missing or
+an external anchor lacks `target="_blank" rel="noopener noreferrer"`. Details
+in [README.md](README.md).
 
 - The tool list is web-common's `src/tools.json`, read through its `TOOLS`
   in `src/content/tools.ts`. Never list a tool by hand. `SHOTS` there picks

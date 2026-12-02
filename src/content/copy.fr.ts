@@ -18,6 +18,7 @@ export const copy: Copy = {
   },
   nav: {
     tools: 'Outils',
+    data: 'Parcourir les données',
     gtfs: 'GTFS',
     openSource: 'Logiciel libre',
     contact: 'Contact',
@@ -30,13 +31,11 @@ export const copy: Copy = {
   },
   tools: {
     heading: 'Outils',
-    body: 'Chaque outil est un site à part. Tous sont libres et gratuits.',
     open: 'Ouvrir {host}',
     shotAlt: 'Capture d’écran : {name}',
     feedsLabel: 'Essayez avec un vrai flux :',
-    inProgressHeading: 'En cours',
-    inProgressBody:
-      'Publics, mais pas terminés. Attendez-vous à quelques aspérités.',
+    // Tooltip on a Beta badge.
+    betaHint: 'Publics, mais pas terminés. Attendez-vous à quelques aspérités.',
     beta: 'Bêta',
     edit: {
       name: 'Éditeur GTFS',
@@ -62,6 +61,17 @@ export const copy: Copy = {
       name: 'Gestionnaire temps réel',
       body: 'Gérez votre propre flux GTFS Realtime : traceurs, positions des véhicules, mises à jour de trajets et alertes de service. Compte requis.',
     },
+  },
+  data: {
+    heading: 'Parcourir les données',
+    download: 'Télécharger le catalogue combiné',
+    // After the download button; {size} is the file size, e.g. 10 MB.
+    downloadSize: '(feeds.json, environ {size})',
+    catalogs: 'Construit à partir de ces catalogues de flux publics :',
+    // The NTD's GTFS weblinks dataset.
+    ntd: 'National Transit Database (FTA, États-Unis)',
+    open: 'Ouvrir sites.gtfs.zone',
+    sources: 'Comment les catalogues sont combinés',
   },
   feeds: {
     editorDestination: 'ouvrir dans l’éditeur',

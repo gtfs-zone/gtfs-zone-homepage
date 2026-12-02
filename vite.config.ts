@@ -7,9 +7,10 @@ import { editorLink, feeds, visualizerLink } from './src/content/feeds';
 import { links } from './src/content/links';
 import { structuredData } from './src/content/structured-data';
 import {
-  betaTools,
+  CATALOG_URL,
   SCREENSHOTS_BASE,
   stableTools,
+  toolCardsList,
   toolCopy,
   type Shot,
   type ToolId,
@@ -35,9 +36,9 @@ import { localeRedirect } from './src/i18n/preference';
 //
 // Passes, in order:
 //   1. @include:         inline the body markup
-//   2. @tools:           a card per stable tool, with its screenshot
-//      @beta-tools:      a compact row per beta tool
+//   2. @tools:           a card per tool, stable then beta, with its screenshot
 //      @tool-links:      a footer link per stable tool
+//      @catalog:         the combined catalog's download link, with its size
 //   3. @version:         stamp the build version from git tags
 //   4. @jsonld:          emit the schema.org JSON-LD from structured-data.ts
 //   5. @alternates:      emit the hreflang links and og:locale:alternate tags
@@ -79,7 +80,8 @@ function shotPath(shot: Shot, theme: string, format: string): string {
 /** Every shot file the cards use: site path to its data.gtfs.zone URL. */
 function shotSources(): Map<string, string> {
   const out = new Map<string, string>();
-  for (const { shot } of stableTools) {
+  for (const { shot } of toolCardsList) {
+    if (!shot) continue;
     for (const theme of SHOT_THEMES) {
       for (const format of SHOT_FORMATS) {
         out.set(
@@ -125,17 +127,20 @@ function feedLinks(id: ToolId, copy: Copy): string {
 }
 
 function toolCards(copy: Copy): string {
-  const cards = stableTools.map(({ tool, shot }) => {
+  const cards = toolCardsList.map(({ tool, shot, beta }) => {
     const { name, body } = toolCopy(copy, tool.id);
-    const alt = fill(copy.tools.shotAlt, {
-      name: toolCopy(copy, shot.shows).name,
-    });
-    return `<li class="card overflow-hidden border border-base-300 bg-base-100">
-      <figure class="border-b border-base-300 bg-base-200">
-        ${shotMarkup(shot, alt)}
+    const figure = shot
+      ? `<figure class="border-b border-base-300 bg-base-200">
+        ${shotMarkup(shot, fill(copy.tools.shotAlt, { name: toolCopy(copy, shot.shows).name }))}
       </figure>
-      <div class="card-body">
-        <h3 class="card-title flex-wrap">${escapeHtml(name)} <span class="font-mono text-sm font-normal opacity-70">${escapeHtml(tool.host)}</span></h3>
+      `
+      : '';
+    const betaBadge = beta
+      ? ` <span class="badge badge-warning badge-sm" title="${escapeHtml(copy.tools.betaHint)}">${escapeHtml(copy.tools.beta)}</span>`
+      : '';
+    return `<li class="card overflow-hidden border border-base-300 bg-base-100">
+      ${figure}<div class="card-body">
+        <h3 class="card-title flex-wrap">${escapeHtml(name)} <span class="font-mono text-sm font-normal opacity-70">${escapeHtml(tool.host)}</span>${betaBadge}</h3>
         <p>${escapeHtml(body)}</p>
         ${feedLinks(tool.id, copy)}
         <div class="card-actions mt-4">
@@ -147,27 +152,50 @@ function toolCards(copy: Copy): string {
   return `<ul class="mt-8 grid gap-6 md:grid-cols-2">\n    ${cards.join('\n    ')}\n  </ul>`;
 }
 
-function betaToolRows(copy: Copy): string {
-  const rows = betaTools.map((tool) => {
-    const { name, body } = toolCopy(copy, tool.id);
-    return `<li class="rounded-box border border-base-300 p-4">
-      <p class="flex flex-wrap items-center gap-2">
-        <a class="link font-semibold" href="${escapeHtml(tool.url)}">${escapeHtml(tool.host)}</a>
-        <span class="badge badge-warning badge-sm">${escapeHtml(copy.tools.beta)}</span>
-      </p>
-      <p class="mt-1 text-sm"><span class="font-medium">${escapeHtml(name)}:</span> ${escapeHtml(body)}</p>
-    </li>`;
-  });
-  return `<ul class="mt-4 grid gap-4 md:grid-cols-2">\n    ${rows.join('\n    ')}\n  </ul>`;
-}
-
 function toolLinks(copy: Copy): string {
   return stableTools
     .map(
-      ({ tool }) =>
+      (tool) =>
         `<a class="link link-hover" href="${escapeHtml(tool.url)}">${escapeHtml(toolCopy(copy, tool.id).name)}</a>`
     )
     .join('\n    ');
+}
+
+/**
+ * Size in bytes of the combined catalog, read once from its Content-Length.
+ * data.gtfs.zone answers an occasional 500, so it tries 3 times, then fails
+ * the build.
+ */
+let catalogBytes: Promise<number> | undefined;
+function catalogSize(): Promise<number> {
+  catalogBytes ??= (async () => {
+    let failure = '';
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      // identity: a compressed answer carries no Content-Length.
+      const res = await fetch(CATALOG_URL, {
+        method: 'HEAD',
+        headers: { 'accept-encoding': 'identity' },
+      });
+      const length = Number(res.headers.get('content-length'));
+      if (res.ok && length) {
+        console.log(`[catalog] ${CATALOG_URL}: ${length} bytes`);
+        return length;
+      }
+      failure = `HTTP ${res.status}, content-length ${res.headers.get('content-length')}`;
+      console.warn(`[catalog] ${CATALOG_URL}: attempt ${attempt}: ${failure}`);
+    }
+    throw new Error(`[catalog] ${CATALOG_URL}: ${failure}`);
+  })();
+  return catalogBytes;
+}
+
+async function catalogLink(locale: Locale, copy: Copy): Promise<string> {
+  const size = new Intl.NumberFormat(locale, {
+    style: 'unit',
+    unit: 'megabyte',
+    maximumFractionDigits: 0,
+  }).format(Math.max(1, (await catalogSize()) / 1e6));
+  return `<a class="btn btn-outline btn-sm" href="${escapeHtml(CATALOG_URL)}" download>${escapeHtml(copy.data.download)} <span class="font-normal opacity-70">${escapeHtml(fill(copy.data.downloadSize, { size }))}</span></a>`;
 }
 
 /**
@@ -315,7 +343,7 @@ function sitemap(): string {
       `  <url>\n    <loc>${SITE}${localeInfo[l].path}</loc>\n${links}\n  </url>`
   );
   const apps = stableTools.map(
-    ({ tool }) => `  <url>\n    <loc>${tool.url}/</loc>\n  </url>`
+    (tool) => `  <url>\n    <loc>${tool.url}/</loc>\n  </url>`
   );
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!-- The apps live on their own hosts and ship their own sitemaps; these
@@ -395,7 +423,7 @@ function buildPage(): Plugin {
     },
     transformIndexHtml: {
       order: 'pre',
-      handler(html, ctx) {
+      async handler(html, ctx) {
         const locale = localeOf(ctx.path);
         const copy = catalogs[locale];
 
@@ -406,9 +434,10 @@ function buildPage(): Plugin {
         );
 
         out = out.replace(/<!--\s*@tools\s*-->/g, () => toolCards(copy));
-        out = out.replace(/<!--\s*@beta-tools\s*-->/g, () =>
-          betaToolRows(copy)
-        );
+        if (/<!--\s*@catalog\s*-->/.test(out)) {
+          const link = await catalogLink(locale, copy);
+          out = out.replace(/<!--\s*@catalog\s*-->/g, () => link);
+        }
         out = out.replace(/<!--\s*@tool-links\s*-->/g, () => toolLinks(copy));
 
         out = out.replace(/<!--\s*@version\s*-->/g, escapeHtml(version));

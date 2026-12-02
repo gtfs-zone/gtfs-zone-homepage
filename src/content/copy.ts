@@ -26,6 +26,7 @@ export const copy = {
   },
   nav: {
     tools: 'Tools',
+    data: 'Browse the data',
     gtfs: 'GTFS',
     openSource: 'Open source',
     contact: 'Contact',
@@ -38,14 +39,13 @@ export const copy = {
   },
   tools: {
     heading: 'Tools',
-    body: 'Each tool is its own site. All of them are free and open source.',
     // Button on a tool card; {host} is the tool's host name.
     open: 'Open {host}',
     // Alt text of a card's screenshot; {name} is the tool shown in the image.
     shotAlt: 'Screenshot: {name}',
     feedsLabel: 'Try it with a real feed:',
-    inProgressHeading: 'In progress',
-    inProgressBody: 'Public, but not finished. Expect rough edges.',
+    // Tooltip on a Beta badge.
+    betaHint: 'Public, but not finished. Expect rough edges.',
     beta: 'Beta',
     // Per tool id: the card title and one or two sentences on what it does.
     edit: {
@@ -72,6 +72,17 @@ export const copy = {
       name: 'Realtime manager',
       body: 'Run your own GTFS Realtime feed: trackers, vehicle positions, trip updates and service alerts. Needs an account.',
     },
+  },
+  data: {
+    heading: 'Browse the data',
+    download: 'Download the combined catalog',
+    // After the download button; {size} is the file size, e.g. 10 MB.
+    downloadSize: '(feeds.json, about {size})',
+    catalogs: 'Built from these public feed catalogs:',
+    // The NTD's GTFS weblinks dataset.
+    ntd: 'National Transit Database (FTA)',
+    open: 'Open sites.gtfs.zone',
+    sources: 'How the catalogs are combined',
   },
   // Off-screen suffix on a feed link, so the same feed name in two cards
   // does not read as one link.
