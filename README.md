@@ -110,6 +110,9 @@ tag exists.
 gh workflow run release.yml
 ```
 
+When only `build:`, `ci:` or `docs:` commits landed since the last tag, `cz bump`
+finds nothing to bump; force one with `gh workflow run release.yml -f increment=PATCH`.
+
 The Release workflow runs `cz bump` on `main` (updates `package.json` and
 `CHANGELOG.md`, commits, tags `vX.Y.Z`) and pushes the commit and the tag. The
 tag push starts `.github/workflows/deploy.yml`, which checks, builds and
