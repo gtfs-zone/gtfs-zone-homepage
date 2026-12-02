@@ -72,6 +72,9 @@ Actions tab or with:
 gh workflow run release.yml
 ```
 
+When only `build:`, `ci:` or `docs:` commits landed since the last tag, `cz bump`
+finds nothing to bump; force one with `gh workflow run release.yml -f increment=PATCH`.
+
 It runs `cz bump`, which:
 - Bumps the version in `package.json` based on commit history
 - Updates `CHANGELOG.md`
