@@ -7,23 +7,7 @@ import { copy as de } from './copy.de';
 import type { Copy } from './copy';
 
 export const copy: Copy = regional(de, swissGerman, {
-  whatIsGtfs: {
-    body: 'Über 10’000 Verkehrsunternehmen in mehr als 100 Ländern veröffentlichen GTFS. Es ist eine einfache Datenstruktur, die jede App einlesen kann. Wer GTFS einführt, bringt sein Angebot deshalb vor ein breites Publikum, ohne für jede App eine eigene Anbindung.',
-  },
-  scheduled: {
-    features: {
-      4: {
-        body: 'das Innere von Bahnhöfen, bis hin zur Frage, welcher Lift zu welchem Perron führt.',
-      },
-    },
-  },
-  editor: {
-    operationsBody:
-      'Das Schweizer Sackmesser für GTFS: alles, was nötig ist, um einen Feed aktuell zu halten, während sich das Angebot, das er beschreibt, ständig ändert.',
-  },
-  publish: {
-    scene: {
-      siteDomain: 'ihr-verkehrsbetrieb.ch',
-    },
+  gtfs: {
+    body: 'Die General Transit Feed Specification ist ein offener, von der Community getragener Standard für Fahrgastinformationen. Über 10’000 Verkehrsunternehmen in mehr als 100 Ländern veröffentlichen GTFS, und jede grosse Routenplaner-App liest es.',
   },
 });

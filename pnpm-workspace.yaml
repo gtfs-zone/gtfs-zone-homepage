@@ -1,2 +1,4 @@
 allowBuilds:
   esbuild: true
+# web-common is only read for tools.json; its app peers are not needed here.
+autoInstallPeers: false

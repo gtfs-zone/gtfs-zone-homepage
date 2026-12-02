@@ -1,41 +1,33 @@
 # AGENTS.md
 
-The gtfs.zone homepage: a scroll-driven single page (Vite, TypeScript, d3, no
-framework), deployed to `https://gtfs.zone` from `v*` tags.
-
-## Commands
-
-```bash
-pnpm bake        # re-bake public/data/network-night.json from a GTFS feed
-```
+The gtfs.zone homepage: a static single page (Vite, TypeScript, Tailwind,
+DaisyUI, no framework), deployed to `https://gtfs.zone` from `v*` tags.
 
 ## Architecture
 
 `index.html` is head only; `vite.config.ts` inlines `src/page.html` as the body,
-expands `@feeds` and `@icon` markers, and **fails the build** if an external
-anchor lacks `target="_blank" rel="noopener noreferrer"`. Sections, scenes and
-themes are described in [README.md](README.md).
+expands the `@tools` and `@tool-links` markers from web-common's `tools.json`,
+fetches each card's screenshot from `data.gtfs.zone`, reads the combined
+catalog's size for `@catalog`, and **fails the build** if a shot is missing or
+an external anchor lacks `target="_blank" rel="noopener noreferrer"`. Details
+in [README.md](README.md).
 
+- The tool list is web-common's `src/tools.json`, read through its `TOOLS`
+  in `src/content/tools.ts`. Never list a tool by hand. `SHOTS` there picks
+  each stable tool's screenshot.
 - All copy lives in the catalogs, `src/content/copy.ts` (English, source of the
   keys) and its translations in `src/content/copy.*.ts`; `src/page.html` reads
   it through `{{key}}` markers that the build fills with real text, so each
-  locale's page must read with JS disabled. A new string goes in `copy.ts`, `copy.fr.ts` and
-  `copy.de.ts`; the regional catalogs (`copy.fr-ca.ts`, `copy.de-ch.ts`) only
-  hold overrides where the region's wording differs.
-- Product URLs come from `src/content/links.ts` (`{{href:name}}` in
-  `page.html`). Never hardcode one elsewhere.
+  locale's page must read with JS disabled. A new string goes in `copy.ts`,
+  `copy.fr.ts` and `copy.de.ts`; the regional catalogs (`copy.fr-ca.ts`,
+  `copy.de-ch.ts`) only hold overrides where the region's wording differs.
+- URLs come from `src/content/links.ts` (`{{href:name}}` in `page.html`) or
+  `tools.json`. Never hardcode one elsewhere.
 - One HTML template (`index.html` + `src/page.html`), rendered once per locale
   (`/`, `/fr/`, `/fr-ca/`, `/de/`, `/de-ch/`). Do not add a second template
   without a reason.
-- A scene's `render(p)` is idempotent and depends only on `p`.
-- Scenes never hardcode copy: read it from `pageCopy()` (`src/i18n/catalogs.ts`).
-  GTFS field names and enum values stay literal.
-- Scenes never hardcode colors: read them from `Palette` (`src/theme/palette.ts`)
-  in `mount()`. A theme change remounts every scene, so each needs a working
-  `destroy()`.
-- Both themes use the same `GeoSource` geometry; a theme changes how the page
-  looks, never what it shows. Per-theme behavior is the `VariantConfig` map in
-  `src/main.ts`.
+- Styles are Tailwind utilities and DaisyUI components with the apps' `light`
+  and `dark` themes. No animations.
 
 ## Conventions
 

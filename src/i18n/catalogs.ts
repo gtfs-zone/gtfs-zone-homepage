@@ -1,6 +1,5 @@
 // The page's locales and their catalogs. The build renders page.html once per
-// locale (vite.config.ts); at runtime, scenes read the catalog matching the
-// `<html lang>` the build wrote.
+// locale (vite.config.ts).
 //
 // Ids are BCP 47 tags. A regional page (`fr-CA`, `de-CH`) exists only where
 // the written text differs; other regions are served by the base language's
@@ -69,16 +68,6 @@ export const localeInfo: Record<Locale, LocaleInfo> = {
  * subtag's: Liechtenstein writes Swiss Standard German.
  */
 export const LOCALE_ALIASES: Record<string, Locale> = { 'de-li': 'de-CH' };
-
-export function isLocale(value: string | null | undefined): value is Locale {
-  return (LOCALES as readonly string[]).includes(value ?? '');
-}
-
-/** The catalog for the page being shown. */
-export function pageCopy(): Copy {
-  const lang = document.documentElement.lang;
-  return catalogs[isLocale(lang) ? lang : DEFAULT_LOCALE];
-}
 
 /** Replace `{name}` placeholders. */
 export function fill(

@@ -1,5 +1,5 @@
-// Deep-link chips. One feed entry produces two links, so the editor list and
-// the visualizer list cannot drift.
+// Real feeds linked from the editor and visualizer cards. One feed entry
+// produces both links, so the two lists cannot drift.
 //
 // Both schemes are confirmed against the deployed builds, not just the source:
 //   editor      #load=<staticUrl>                      (gtfs-zone-editor page-state-manager)
@@ -12,6 +12,8 @@
 // and Amtrak's scheduled halves are `s`-less; cdn.mbta.com and rt.gtfs.zone
 // do not.
 
+import { links } from './links';
+
 export interface RealtimeTriple {
   vehiclePositions: string;
   tripUpdates: string;
@@ -19,7 +21,6 @@ export interface RealtimeTriple {
 }
 
 export interface FeedChip {
-  /** Key of the feed's descriptor in the catalogs' `feeds` section. */
   id: 'mbta' | 'amtrak' | 'columbiaCounty';
   name: string;
   feedUrl: string;
@@ -30,8 +31,6 @@ export interface FeedChip {
   realtimeCors: boolean;
 }
 
-const EDITOR = 'https://edit.gtfs.zone';
-const VISUALIZER = 'https://viz.rt.gtfs.zone';
 const RT = 'https://rt.gtfs.zone';
 
 function ours(feed: string): RealtimeTriple {
@@ -75,7 +74,7 @@ export const feeds: FeedChip[] = [
 ];
 
 export function editorLink(feed: FeedChip): string {
-  return `${EDITOR}/#load=${feed.feedUrl}`;
+  return `${links.editor}/#load=${feed.feedUrl}`;
 }
 
 export function visualizerLink(feed: FeedChip): string {
@@ -92,5 +91,5 @@ export function visualizerLink(feed: FeedChip): string {
   if (cors.length > 0) {
     params.set('cors', cors.join(','));
   }
-  return `${VISUALIZER}/#${params.toString()}`;
+  return `${links.visualizer}/#${params.toString()}`;
 }

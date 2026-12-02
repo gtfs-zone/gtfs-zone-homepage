@@ -1,15 +1,25 @@
 <!doctype html>
-<html lang="{{page:lang}}" data-theme="night">
+<html lang="{{page:lang}}">
   <head>
     <meta charset="utf-8" />
+    <!-- The stored theme (shared `theme` key with the apps) before first paint. -->
+    <script>
+      (function () {
+        var theme = null;
+        try {
+          theme = localStorage.getItem('theme');
+        } catch (e) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script>
     <!-- @locale-redirect -->
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>{{meta.title}}</title>
     <meta name="description" content="{{meta.description}}" />
-    <!-- The site ships its own dark theme, so dark-mode extensions have nothing to add
-         and their per-frame retinting fights the scenes. -->
-    <meta name="darkreader-lock" content="" />
     <meta name="color-scheme" content="dark light" />
     <link rel="canonical" href="{{page:url}}" />
     <!-- @alternates -->
