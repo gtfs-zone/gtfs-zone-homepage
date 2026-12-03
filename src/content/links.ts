@@ -25,6 +25,7 @@ export const links = {
   gtfs: 'https://gtfs.org',
   scheduleReference: 'https://gtfs.org/documentation/schedule/reference/',
   realtimeReference: 'https://gtfs.org/documentation/realtime/reference/',
+  tides: 'https://tides-transit.org',
 
   source: 'https://github.com/gtfs-zone',
   homepageRepo: 'https://github.com/gtfs-zone/gtfs-zone-homepage',
