@@ -61,7 +61,7 @@
   <section class="border-b border-base-300 bg-linear-to-br from-primary/15 via-base-200 to-secondary/10">
     <div class="mx-auto max-w-6xl px-4 py-16 md:py-24">
       <h1 class="max-w-3xl text-4xl font-bold tracking-tight md:text-5xl">{{hero.heading}}</h1>
-      <p class="mt-4 max-w-2xl text-lg opacity-80">{{hero.body}}</p>
+      <p class="mt-4 text-lg opacity-80">{{hero.body}}</p>
       <div class="mt-8 flex flex-wrap gap-3">
         <a class="btn btn-primary" href="{{href:editor}}">{{hero.editor}}</a>
         <a class="btn btn-outline" href="{{href:source}}">{{hero.source}}</a>
@@ -79,7 +79,7 @@
   <section id="data" class="scroll-mt-16 bg-base-200">
     <div class="mx-auto max-w-6xl px-4 py-16">
       <h2 class="text-3xl font-bold tracking-tight">{{data.heading}}</h2>
-      <p class="mt-4 max-w-3xl">{{tools.sites.body}}</p>
+      <p class="mt-4">{{tools.sites.body}}</p>
       <p class="mt-6">{{data.catalogs}}</p>
       <ul class="mt-2 list-disc pl-6">
         <li><a class="link link-primary" href="{{href:transitland}}">Transitland Atlas</a></li>
@@ -98,8 +98,8 @@
   <section id="gtfs" class="scroll-mt-16">
     <div class="mx-auto max-w-6xl px-4 py-16">
       <h2 class="text-3xl font-bold tracking-tight">{{gtfs.heading}}</h2>
-      <p class="mt-4 max-w-3xl">{{gtfs.body}}</p>
-      <div class="mt-8 grid gap-6 md:grid-cols-2">
+      <p class="mt-4">{{gtfs.body}}</p>
+      <div class="mt-8 grid gap-6 md:grid-cols-3">
         <div>
           <p>{{gtfs.schedule}}</p>
           <a class="link link-primary mt-2 inline-block" href="{{href:scheduleReference}}">{{gtfs.scheduleReference}}</a>
@@ -107,6 +107,10 @@
         <div>
           <p>{{gtfs.realtime}}</p>
           <a class="link link-primary mt-2 inline-block" href="{{href:realtimeReference}}">{{gtfs.realtimeReference}}</a>
+        </div>
+        <div>
+          <p>{{gtfs.tides}}</p>
+          <a class="link link-primary mt-2 inline-block" href="{{href:tides}}">{{gtfs.tidesReference}}</a>
         </div>
       </div>
       <a class="btn btn-outline btn-sm mt-8" href="{{href:gtfs}}">{{gtfs.learnMore}}</a>
@@ -116,7 +120,7 @@
   <section id="open-source" class="scroll-mt-16 bg-base-200">
     <div class="mx-auto max-w-6xl px-4 py-16">
       <h2 class="text-3xl font-bold tracking-tight">{{openSource.heading}}</h2>
-      <p class="mt-4 max-w-3xl">{{openSource.body}}</p>
+      <p class="mt-4">{{openSource.body}}</p>
       <div class="mt-6 flex flex-wrap gap-3">
         <a class="btn btn-outline btn-sm" href="{{href:source}}">{{openSource.source}}</a>
         <a class="btn btn-outline btn-sm" href="{{href:newIssue}}">{{openSource.newIssue}}</a>
@@ -127,7 +131,7 @@
   <section id="contact" class="scroll-mt-16">
     <div class="mx-auto max-w-6xl px-4 py-16">
       <h2 class="text-3xl font-bold tracking-tight">{{contact.heading}}</h2>
-      <p class="mt-4 max-w-3xl">{{contact.body}}</p>
+      <p class="mt-4">{{contact.body}}</p>
       <a class="link link-primary mt-4 inline-block font-mono text-lg" href="{{href:contact}}">inquiry@gtfs.zone</a>
     </div>
   </section>

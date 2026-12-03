@@ -39,7 +39,7 @@ export const copy: Copy = {
     beta: 'Bêta',
     edit: {
       name: 'Éditeur GTFS',
-      body: 'Chargez, inspectez, modifiez, validez et exportez un flux GTFS Schedule sur une carte. Tout se passe dans le navigateur : rien n’est envoyé, et les plus gros flux de grandes villes passent sans peine.',
+      body: 'Chargez, inspectez, modifiez, validez et exportez un flux GTFS Schedule sur une carte. Tout se passe dans le navigateur : rien n’est envoyé, et il gère sans peine des flux de toute taille.',
     },
     'viz-rt': {
       name: 'Visualiseur GTFS Realtime',
@@ -47,11 +47,11 @@ export const copy: Copy = {
     },
     diff: {
       name: 'Comparateur GTFS',
-      body: 'Comparez deux flux GTFS depuis une URL, un fichier ou le catalogue de flux. Le lien rouvre la même comparaison.',
+      body: 'Comparez deux versions d’un flux GTFS et voyez les différences sur la carte.',
     },
     sites: {
       name: 'Sites d’horaires',
-      body: 'Des sites d’horaires statiques générés à partir de GTFS : un index des lignes, des horaires au format imprimé par ligne, direction et jour de service, et un plan de ligne.',
+      body: 'Tous les flux GTFS publics, catalogués en un seul endroit, avec un site d’horaires simple pour chacun, pour offrir aux voyageurs une vue cohérente de ce que chaque flux contient exactement.',
     },
     'accuracy-rt': {
       name: 'Précision du temps réel',
@@ -64,9 +64,9 @@ export const copy: Copy = {
   },
   data: {
     heading: 'Parcourir les données',
-    download: 'Télécharger le catalogue combiné',
+    download: 'Télécharger feeds.json',
     // After the download button; {size} is the file size, e.g. 10 MB.
-    downloadSize: '(feeds.json, environ {size})',
+    downloadSize: '({size})',
     catalogs: 'Construit à partir de ces catalogues de flux publics :',
     // The NTD's GTFS weblinks dataset.
     ntd: 'National Transit Database (FTA, États-Unis)',
@@ -86,6 +86,9 @@ export const copy: Copy = {
       'GTFS Realtime couvre ce qui change dans la journée : positions des véhicules, mises à jour de trajets et alertes de service.',
     scheduleReference: 'Référence Schedule',
     realtimeReference: 'Référence Realtime',
+    tides:
+      'TIDES, la Transit ITS Data Exchange Specification, est un standard ouvert pour les données d’exploitation historiques : ce qui a réellement circulé, dont les positions des véhicules, les passages aux arrêts, les comptages de voyageurs et les transactions billettiques. TIDES ne fait pas partie de GTFS, mais le complète bien.',
+    tidesReference: 'Spécification TIDES',
     learnMore: 'En savoir plus sur gtfs.org',
   },
   openSource: {
