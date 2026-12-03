@@ -126,9 +126,13 @@ function feedLinks(id: ToolId, copy: Copy): string {
       ? copy.feeds.editorDestination
       : copy.feeds.visualizerDestination;
   const items = feeds
+    .map((feed) => ({ feed, url: href(feed) }))
+    .filter((item): item is { feed: (typeof feeds)[number]; url: string } =>
+      Boolean(item.url)
+    )
     .map(
-      (feed) =>
-        `<li><a class="btn btn-outline btn-xs" href="${escapeHtml(href(feed))}">${escapeHtml(feed.name)}<span class="sr-only">, ${escapeHtml(destination)}</span></a></li>`
+      ({ feed, url }) =>
+        `<li><a class="btn btn-outline btn-xs" href="${escapeHtml(url)}">${escapeHtml(feed.name)}<span class="sr-only">, ${escapeHtml(destination)}</span></a></li>`
     )
     .join('');
   return `<p class="mt-2 text-sm opacity-80">${escapeHtml(copy.tools.feedsLabel)}</p>
