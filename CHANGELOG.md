@@ -1,3 +1,10 @@
+## v0.14.0 (2026-12-03)
+
+### Feat
+
+- TIDES in What is GTFS, catalog-led sites copy, shorter download button
+- **feeds**: Brisbane, Rome, Bordeaux and Freiburg example feeds
+
 ## v0.13.1 (2026-12-02)
 
 ## v0.13.0 (2026-12-02)
