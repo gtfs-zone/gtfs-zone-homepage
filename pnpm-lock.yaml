@@ -31,8 +31,8 @@ importers:
         specifier: ^10.1.8
         version: 10.1.9(eslint@10.16.0(jiti@2.7.0))
       gtfs-zone-web-common:
-        specifier: github:gtfs-zone/gtfs-zone-web-common#v7.29.0
-        version: https://codeload.github.com/gtfs-zone/gtfs-zone-web-common/tar.gz/4c087d1fd461bb06858f3c15775068cfb137d9a4(zod@4.6.7)
+        specifier: github:gtfs-zone/gtfs-zone-web-common#v7.33.0
+        version: https://codeload.github.com/gtfs-zone/gtfs-zone-web-common/tar.gz/3b3e26f889556b37f861174c8f05f24c3c9451ba(zod@4.6.7)
       knip:
         specifier: ^6.39.0
         version: 6.49.0
@@ -1064,9 +1064,9 @@ packages:
   graceful-fs@4.2.12:
     resolution: {integrity: sha512-iuyGF2E4oafQfPsRrG2wtY2ILupMhvtdrhzrxB+0VcjsPpSPttpfYdjnGFGsTi5MaJFjI1jOKHPQ6UTbTj9TAw==}
 
-  gtfs-zone-web-common@https://codeload.github.com/gtfs-zone/gtfs-zone-web-common/tar.gz/4c087d1fd461bb06858f3c15775068cfb137d9a4:
-    resolution: {gitHosted: true, integrity: sha512-u7d/kTNTxdDDPbj7T1HsCJxKHOXlEiH1zaYegsRVzDBVigK6WBR9Q0sFaG3I/TaQ0m9am+WTz2c0CNctMvc5Yg==, tarball: https://codeload.github.com/gtfs-zone/gtfs-zone-web-common/tar.gz/4c087d1fd461bb06858f3c15775068cfb137d9a4}
-    version: 7.29.0
+  gtfs-zone-web-common@https://codeload.github.com/gtfs-zone/gtfs-zone-web-common/tar.gz/3b3e26f889556b37f861174c8f05f24c3c9451ba:
+    resolution: {gitHosted: true, integrity: sha512-NfwdaoX7sI8fxymN+G+ltRt7bk6EbhwgivWR2EHJlrfK6QLapyf5M4PE8v4uilkK3cgHBQfVGTdcvC7REZMD5w==, tarball: https://codeload.github.com/gtfs-zone/gtfs-zone-web-common/tar.gz/3b3e26f889556b37f861174c8f05f24c3c9451ba}
+    version: 7.33.0
     peerDependencies:
       '@argos-ci/playwright': '*'
       '@leeoniya/ufuzzy': '*'
@@ -2282,7 +2282,7 @@ snapshots:
 
   graceful-fs@4.2.12: {}
 
-  gtfs-zone-web-common@https://codeload.github.com/gtfs-zone/gtfs-zone-web-common/tar.gz/4c087d1fd461bb06858f3c15775068cfb137d9a4(zod@4.6.7):
+  gtfs-zone-web-common@https://codeload.github.com/gtfs-zone/gtfs-zone-web-common/tar.gz/3b3e26f889556b37f861174c8f05f24c3c9451ba(zod@4.6.7):
     dependencies:
       zod: 4.6.7
 
