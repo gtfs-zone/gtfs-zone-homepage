@@ -30,7 +30,7 @@
     "autoprefixer": "^10.6.1",
     "eslint": "^10.11.0",
     "eslint-config-prettier": "^10.1.8",
-    "gtfs-zone-web-common": "github:gtfs-zone/gtfs-zone-web-common#v7.29.0",
+    "gtfs-zone-web-common": "github:gtfs-zone/gtfs-zone-web-common#v9.0.0",
     "knip": "^6.39.0",
     "prettier": "^3.9.9",
     "tailwindcss": "^4.3.3",
