@@ -1,3 +1,13 @@
+## v0.15.0 (2026-12-12)
+
+### Feat
+
+- **tools**: screenshot on the manage.rt card
+
+### Fix
+
+- **deps**: update gtfs-zone-web-common to v9.0.0
+
 ## v0.14.0 (2026-12-03)
 
 ### Feat
