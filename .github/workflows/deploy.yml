@@ -1,42 +1,134 @@
 name: Deploy
 
-# Pull request: preview deploy, linked from a "preview" commit status.
-# v* tag, weekly schedule or manual run: check, then production deploy of the
-# release tracks (stable at the root, beta under /beta/, kept builds under
-# /v/<version>/). The weekly run prunes old kept builds.
+# Pull request: preview at https://oragtfs.uber.space/home-pr-<n>/, linked from
+# the PR's sticky comment and its preview-pr-<n> deployment, replaced by a
+# placeholder when the PR closes.
+# v* release tag or manual run: check, then production deploy of the checkout
+# to gtfs.zone on OpenRail's Uberspace for gtfs.zone (user oragtfs).
 
 on:
   pull_request:
+    # closed: removes the preview.
+    types: [opened, reopened, synchronize, closed]
   push:
     tags:
       - 'v*'
-  schedule:
-    - cron: "47 4 * * 1"
+      - '!v*-*'
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# One deploy per PR and one production deploy at a time; a production deploy
+# is never cancelled halfway through its upload.
+concurrency:
+  group: deploy-${{ github.event.pull_request.number || 'production' }}
+  cancel-in-progress: false
+
+env:
+  ARTIFACT: site
+  PREVIEW_DIR: home-pr-${{ github.event.pull_request.number }}
+  SSH_HOST: gtfs.uberspace.openrailassociation.org
+  SSH_USER: oragtfs
+  DIR_BASE: /var/www/virtual/oragtfs
+  PREVIEW_BASE: oragtfs.uber.space
+
 jobs:
   check:
     if: github.event_name != 'pull_request'
-    uses: ./.github/workflows/check.yml
+    uses: $/.github/workflows/check.yml
     permissions:
       contents: read
 
-  deploy:
+  build:
     needs: check
-    # Runs on a pull request, where check is skipped.
-    if: ${{ !failure() && !cancelled() }}
-    uses: gtfs-zone/.github/.github/workflows/deploy.yml@64c0fe038f5f8d278eca5bcf9d7219f4848220a3 # main
+    # Runs on a pull request, where check is skipped; a closed one needs no build.
+    if: ${{ !failure() && !cancelled() && github.event.action != 'closed' }}
+    runs-on: ubuntu-latest
+    steps:
+      # Full history: the version stamp comes from git describe.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # No cache: a production build must not restore what a PR run saved.
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          cache: false
+
+      - name: Build
+        run: |
+          if [ "${EVENT}" = pull_request ]; then base="/${PREVIEW_DIR}/"; else base=/; fi
+          pnpm install --frozen-lockfile
+          BASE_PATH="$base" pnpm build
+          # Uberspace's Apache: www to the apex, the 404 page, revalidation
+          # for everything but Vite's content-hashed assets.
+          cat > dist/.htaccess <<HTACCESS
+          RewriteEngine On
+          RewriteCond %{HTTP_HOST} ^www\.gtfs\.zone$ [NC]
+          RewriteRule ^ https://gtfs.zone%{REQUEST_URI} [R=301,L]
+          ErrorDocument 404 ${base}404.html
+          Header set Cache-Control "no-cache"
+          <If "%{REQUEST_URI} =~ m#/assets/#">
+            Header set Cache-Control "public, max-age=31536000, immutable"
+          </If>
+          HTACCESS
+        env:
+          EVENT: ${{ github.event_name }}
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ env.ARTIFACT }}
+          path: dist
+          include-hidden-files: true
+          retention-days: 1
+
+  preview:
+    needs: build
+    if: ${{ github.event_name == 'pull_request' && !failure() && !cancelled() }}
+    runs-on: ubuntu-latest
     permissions:
       contents: read
-      statuses: write
-    with:
-      app: home
+      pull-requests: write
+      deployments: write
+    steps:
+      - uses: OpenRailAssociation/web-deployment-action@71e42ffd6d867a18a3b120b27bfa3a8d974a8737 # v1.4.2
+        with:
+          artifact_name: ${{ env.ARTIFACT }}
+          condition_production: 'false'
+          domain_production: https://gtfs.zone
+          domain_preview: https://${{ env.PREVIEW_BASE }}
+          dir_base: ${{ env.DIR_BASE }}
+          dir_production: gtfs.zone
+          dir_preview_base: ${{ env.PREVIEW_BASE }}
+          dir_preview_subdir: ${{ env.PREVIEW_DIR }}
+          ssh_host: ${{ env.SSH_HOST }}
+          ssh_user: ${{ env.SSH_USER }}
+          ssh_key: ${{ secrets.SSH_KEY }}
+          gh_deployment: preview-pr-${{ github.event.pull_request.number }}
+          linkchecker_offline: 'true'
+
+  production:
+    needs: build
+    if: ${{ github.event_name != 'pull_request' && !failure() && !cancelled() }}
+    runs-on: ubuntu-latest
+    environment:
+      name: production
       url: https://gtfs.zone
-    secrets:
-      cloudflare-account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      cloudflare-api-token: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}
-      r2-access-key-id: ${{ secrets.R2_BUILDS_ACCESS_KEY_ID }}
-      r2-secret-access-key: ${{ secrets.R2_BUILDS_SECRET_ACCESS_KEY }}
+    steps:
+      - uses: OpenRailAssociation/web-deployment-action@71e42ffd6d867a18a3b120b27bfa3a8d974a8737 # v1.4.2
+        with:
+          artifact_name: ${{ env.ARTIFACT }}
+          condition_production: 'true'
+          domain_production: https://gtfs.zone
+          domain_preview: https://${{ env.PREVIEW_BASE }}
+          dir_base: ${{ env.DIR_BASE }}
+          dir_production: gtfs.zone
+          dir_preview_base: ${{ env.PREVIEW_BASE }}
+          dir_preview_subdir: ${{ env.PREVIEW_DIR }}
+          ssh_host: ${{ env.SSH_HOST }}
+          ssh_user: ${{ env.SSH_USER }}
+          ssh_key: ${{ secrets.SSH_KEY }}
+          sticky_comment_enabled: 'false'
+          linkchecker_offline: 'true'
