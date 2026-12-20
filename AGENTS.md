@@ -3,11 +3,12 @@
 The gtfs.zone homepage: a static single page (Vite, TypeScript, Tailwind,
 DaisyUI, no framework), deployed to `https://gtfs.zone` from `v*` tags.
 
-Deployed to its Cloudflare Worker (`wrangler.jsonc`) by `deploy.yml`: `v*`
-tags go to production, pull requests get a preview, and kept builds are served
-under `/v/<version>/` (ADR 0006), so every internal path in the build goes
-through the base (`withBase` in `vite.config.ts`). The Worker and its domain
-are in gtfs-zone-infra's `tofu/apps.tf`.
+Deployed to OpenRail's Uberspace for gtfs.zone (user `oragtfs`) by
+`deploy.yml` with web-deployment-action: `v*` release tags go to production,
+and pull requests get a preview under `https://oragtfs.uber.space/home-pr-<n>/`,
+so every internal path in the build goes through the base (`withBase` in
+`vite.config.ts`). The workflow writes the `.htaccess` (www to the apex, 404
+page, cache headers).
 
 ## Architecture
 

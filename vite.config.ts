@@ -56,7 +56,7 @@ import { localeRedirect } from './src/i18n/preference';
 
 const SITE = 'https://gtfs.zone';
 
-// The deploy workflow builds kept versions with BASE_PATH=/v/<version>/.
+// The deploy workflow builds PR previews with BASE_PATH=/home-pr-<n>/.
 const BASE = process.env.BASE_PATH ?? '/';
 
 /** A root-relative site path such as /fr/ under the build's base. */
