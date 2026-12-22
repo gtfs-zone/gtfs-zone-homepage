@@ -116,6 +116,7 @@ finds nothing to bump; force one with `gh workflow run release.yml -f increment=
 The Release workflow runs `cz bump` on `main` (updates `package.json` and
 `CHANGELOG.md`, commits, tags `vX.Y.Z`) and pushes the commit and the tag. The
 tag push starts `.github/workflows/deploy.yml`, which checks, builds and
-deploys `dist/` to OpenRail's Uberspace with web-deployment-action. Pull
-requests get a preview at `https://oragtfs.uber.space/home-pr-<n>/` (built with
-`BASE_PATH=/home-pr-<n>/`).
+deploys `dist/` to the `gtfs-zone-homepage` Cloudflare Worker (`wrangler.jsonc`).
+Pull requests get a preview on workers.dev, and kept builds are served under
+`/v/<version>/` (built with `BASE_PATH=/v/<version>/`). The Worker and its
+domain are in gtfs-zone-infra's `tofu/apps.tf`.
