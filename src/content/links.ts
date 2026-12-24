@@ -16,7 +16,7 @@ export const links = {
   sites: toolUrl('sites'),
   sitesSources: `${toolUrl('sites')}/sources/`,
 
-  // The feed catalogs sites.gtfs.zone is built from.
+  // The feed catalogs globe.gtfs.zone is built from.
   transitland: 'https://github.com/transitland/transitland-atlas',
   mobilityDatabase: 'https://mobilitydatabase.org',
   ntd: 'https://data.transportation.gov/d/2u7n-ub22',
