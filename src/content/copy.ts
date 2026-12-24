@@ -72,6 +72,10 @@ export const copy = {
       name: 'Realtime manager',
       body: 'Run your own GTFS Realtime feed: trackers, vehicle positions, trip updates and service alerts. Needs an account.',
     },
+    stations: {
+      name: 'Stations',
+      body: 'See inside transit stations around the world: entrances, platforms, levels and the pathways between them, from GTFS feeds and OpenStreetMap.',
+    },
   },
   data: {
     heading: 'Browse the data',
