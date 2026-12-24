@@ -4,8 +4,9 @@
 
 The gtfs.zone homepage. Deployed to `https://gtfs.zone`.
 
-A static single page that says what each gtfs.zone tool is, with a screenshot
-of it: Vite, TypeScript, Tailwind v4 and DaisyUI. No framework, no animations.
+Static pages built with Vite, TypeScript, Tailwind v4 and DaisyUI: the
+homepage, which says what each gtfs.zone tool is, with a screenshot of it, and
+the data pages under `/data/`. No framework, no animations.
 
 ## Commands
 
@@ -13,7 +14,8 @@ of it: Vite, TypeScript, Tailwind v4 and DaisyUI. No framework, no animations.
 pnpm install
 pnpm dev         # http://localhost:8080
 pnpm build
-pnpm check       # typecheck, eslint, knip
+pnpm check       # typecheck, eslint, knip, vitest
+pnpm test        # vitest
 pnpm format
 ```
 
@@ -46,8 +48,9 @@ paint. Each card carries both themes' shots; CSS shows the active one.
 
 ## How it fits together
 
-- `src/page.html` is the body markup. A small Vite plugin inlines it into
-  `index.html`, and expands `<!-- @tools -->` and
+- `src/page.html` is the homepage's main content. A small Vite plugin inlines
+  it into `index.html`, between `src/partials/`' header and footer, and expands
+  `<!-- @tools -->` and
   `<!-- @tool-links -->` from the tool list, and `<!-- @catalog -->` into a
   download link for `data.gtfs.zone/feeds.json` with its size, read at build.
 - The editor and visualizer cards link real feeds from
@@ -59,10 +62,24 @@ paint. Each card carries both themes' shots; CSS shows the active one.
 - `src/content/structured-data.ts` emits schema.org JSON-LD with one
   `WebApplication` per stable tool; `sitemap.xml` lists them too.
 
+## Data pages
+
+| Path | |
+|---|---|
+| `/data/` | the datasets, and a feed search |
+| `/data/<id>/` | one dataset: `src/content/datasets.ts` plus its prose in the catalogs |
+| `/data/feed/?id=<feedId>` | one feed, by its catalog id, joined in the browser |
+
+They store no data. Prose and links are static HTML; update dates and file
+lists come from each producer's `dataset.json`, and the feed page reads
+`feeds.json`, `slugs.json`, rt-archive's `index.json` and `crimes.json`
+(`src/data/sources.ts`). A source that is missing, malformed or slow costs only
+its own part of the page.
+
 ## Languages
 
-The page is built once per locale, all from the same `index.html` and
-`src/page.html`. Locales, paths and switcher labels are listed in
+Every page is built once per locale, from the same `index.html` and body.
+Locales, paths and switcher labels are listed in
 `src/i18n/catalogs.ts`:
 
 | Locale | Path | Catalog |
@@ -81,12 +98,14 @@ the words that differ. A region only gets its own page when its text differs:
 Belgium, Switzerland (French) and Austria read `/fr/` and `/de/`, which carry
 the generic `fr` and `de` hreflang.
 
-`page.html` uses three markers, and the build fails on an unknown or unfilled
+The markup uses these markers, and the build fails on an unknown or unfilled
 one:
 
 - `{{section.key}}`: a catalog string, HTML-escaped, e.g. `{{hero.heading}}`.
 - `{{href:name}}`: a URL from `links.ts`.
-- `{{page:name}}`: a per-locale value (`lang`, `url`, `ogLocale`, `localeCode`).
+- `{{path:name}}`: the locale's path of a page (`home`, `data`).
+- `{{page:name}}`: a value of the page (`title`, `lang`, `url`, `ogLocale`, ...).
+- `{{dataset:name}}`: on a dataset's page, its `id` or a string of its prose.
 
 The tool cards read the same catalog (`tools.<id>`). GTFS field names and enum
 values are never translated.
@@ -95,8 +114,8 @@ The language control next to the theme toggle is a `<details>` list of plain
 links to every locale's page, so it works without JS. With JS a click also
 stores the choice in a `locale` cookie on `.gtfs.zone`, the same preference the
 apps read (they resolve `fr-CA` to `fr` and fall back to the browser language
-for a locale they lack). A visit to `/` is redirected by a small inline script
-to the stored preference's page or, with none stored, to the first browser
+for a locale they lack). A visit to an English page is redirected by a small inline script
+to the same page in the stored preference or, with none stored, to the first browser
 language that matches a locale exactly (`fr-CA`), through an alias (`de-LI` to
 `de-CH`) or by its primary subtag (`de-AT` to `de`); without JS every page
 stays where it is. `sitemap.xml` is generated from the same locale list.

@@ -1,5 +1,5 @@
 // Every off-site destination the page names, in one table. Tool URLs come
-// from tools.json (src/content/tools.ts); page.html reads a URL with
+// from tools.json (src/content/tools.ts); the markup reads a URL with
 // `{{href:name}}`.
 //
 // New-tab attributes are not attached here. The vite plugin in vite.config.ts
@@ -15,6 +15,8 @@ export const links = {
   visualizer: toolUrl('viz-rt'),
   sites: toolUrl('sites'),
   sitesSources: `${toolUrl('sites')}/sources/`,
+  accuracy: toolUrl('accuracy-rt'),
+  crimes: 'https://crimes.gtfs.zone',
 
   // The feed catalogs globe.gtfs.zone is built from.
   transitland: 'https://github.com/transitland/transitland-atlas',

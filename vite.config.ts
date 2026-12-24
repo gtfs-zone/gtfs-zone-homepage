@@ -4,6 +4,12 @@ import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import process from 'process';
 import type { Copy } from './src/content/copy';
+import {
+  dataConfig,
+  datasetCards,
+  datasetMarkers,
+} from './src/content/data-pages';
+import { DATASET_IDS, type DatasetId } from './src/content/datasets';
 import { editorLink, feeds, visualizerLink } from './src/content/feeds';
 import { links } from './src/content/links';
 import { structuredData } from './src/content/structured-data';
@@ -19,31 +25,36 @@ import {
 import {
   catalogs,
   DEFAULT_LOCALE,
-  fill,
   LOCALE_ALIASES,
   localeInfo,
   LOCALES,
   type Locale,
 } from './src/i18n/catalogs';
+import { fill } from './src/i18n/fill';
 import { localeRedirect } from './src/i18n/preference';
 
-// The body markup lives in src/page.html and is inlined here; the tool cards
+// Every page is index.html around one of the bodies in PAGES; the tool cards
 // are generated from web-common's tools.json (src/content/tools.ts).
 //
-// index.html is rendered once per locale: `/` (English), `/fr/`, `/fr-ca/`,
-// `/de/` and `/de-ch/` (see src/i18n/catalogs.ts). The other locales' pages have
-// no file of their own; each is index.html served under <path>/index.html, and
-// the passes below pick the locale from the page's path.
+// Each page is rendered once per locale: `/` (English), `/fr/`, `/fr-ca/`,
+// `/de/` and `/de-ch/` (see src/i18n/catalogs.ts), then `/data/`, `/fr/data/`
+// and so on. Only the English homepage has a file; the others are index.html
+// served under <path>/index.html, and the passes below pick the locale and the
+// page from that path.
 //
 // Passes, in order:
-//   1. @include:         inline the body markup
+//   1. @page, @include:  inline the page's body and the shared parts
 //   2. @tools:           a card per tool, stable then beta, with its screenshot
 //      @tool-links:      a footer link per stable tool
 //      @catalog:         the combined catalog's download link, with its size
+//      @datasets:        a card per dataset
+//      @dataset-*:       one dataset's files, tools, example, credits and source
+//      @data-config:     the strings and addresses src/data/ reads
 //   3. @version:         stamp the build version from git tags
-//   4. @jsonld:          emit the schema.org JSON-LD from structured-data.ts
+//   4. @jsonld:          on the homepage, emit the schema.org JSON-LD from structured-data.ts
+//      @robots:          keep a page that is empty without a feed out of the index
 //   5. @alternates:      emit the hreflang links and og:locale:alternate tags
-//   6. @locale-redirect: on the default locale's page, send another preference to its page
+//   6. @locale-redirect: on the default locale's pages, send another preference to its page
 //   7. @locales:         emit the language switcher's links
 //   8. {{...}}:          fill copy from the locale's catalog, URLs from links.ts and
 //                          per-page values, then assert no marker is left
@@ -62,6 +73,33 @@ const BASE = process.env.BASE_PATH ?? '/';
 /** A root-relative site path such as /fr/ under the build's base. */
 function withBase(path: string): string {
   return BASE + path.slice(1);
+}
+
+interface Page {
+  /** Path below the locale's, '' for the homepage. */
+  path: string;
+  /** Body markup, under src/. */
+  body: string;
+  dataset?: DatasetId;
+  /** Left out of the sitemap and the search index. */
+  noindex?: boolean;
+}
+
+const HOME: Page = { path: '', body: 'page.html' };
+const PAGES: Page[] = [
+  HOME,
+  { path: 'data/', body: 'pages/data.html' },
+  ...DATASET_IDS.map((dataset) => ({
+    path: `data/${dataset}/`,
+    body: 'pages/dataset.html',
+    dataset,
+  })),
+  { path: 'data/feed/', body: 'pages/feed.html', noindex: true },
+];
+
+/** Root-relative path of a page in a locale, without the build's base. */
+function sitePath(locale: Locale, page: string): string {
+  return localeInfo[locale].path + page;
 }
 
 const EXTERNAL_ANCHOR =
@@ -287,6 +325,40 @@ function localeOf(path: string): Locale {
   );
 }
 
+/** The page at `path`, an entry's path such as /fr/data/index.html. */
+function pageOf(path: string): Page {
+  const below = path
+    .slice(localeInfo[localeOf(path)].path.length)
+    .replace(/index\.html$/, '');
+  const page = PAGES.find((p) => p.path === below);
+  if (!page) {
+    throw new Error(`${path}: no such page`);
+  }
+  return page;
+}
+
+/** A page's title and description. */
+function pageMeta(page: Page, copy: Copy): { title: string; text: string } {
+  if (page.dataset) {
+    const { title, summary } = copy.dataPages.datasets[page.dataset];
+    return { title: `${title} - gtfs.zone`, text: summary };
+  }
+  switch (page.path) {
+    case 'data/':
+      return {
+        title: copy.dataPages.title,
+        text: copy.dataPages.description,
+      };
+    case 'data/feed/':
+      return {
+        title: copy.dataPages.feedTitle,
+        text: copy.dataPages.feedDescription,
+      };
+    default:
+      return { title: copy.meta.title, text: copy.meta.description };
+  }
+}
+
 /** The catalog string at a dotted path such as `scheduled.features.0.term`. */
 function catalogString(copy: Copy, key: string): string | undefined {
   let node: unknown = copy;
@@ -301,32 +373,53 @@ function catalogString(copy: Copy, key: string): string | undefined {
 
 /**
  * The value behind a `{{...}}` marker: `href:<name>` is a URL from links.ts,
- * `page:<name>` a per-locale page value, anything else a catalog key.
+ * `path:<name>` the locale's path of a page (`home`, `data`), `page:<name>` a
+ * value of the page, `dataset:<name>` one of its dataset, anything else a
+ * catalog key.
  */
-function markerValue(locale: Locale, marker: string): string | undefined {
+function markerValue(
+  locale: Locale,
+  page: Page,
+  marker: string
+): string | undefined {
   const [ns, name] = marker.includes(':') ? marker.split(':', 2) : ['', marker];
   if (ns === 'href') {
     return (links as Record<string, string>)[name];
   }
+  if (ns === 'path') {
+    const paths: Record<string, string> = { home: '', data: 'data/' };
+    return name in paths ? withBase(sitePath(locale, paths[name])) : undefined;
+  }
+  if (ns === 'dataset' && page.dataset) {
+    return name === 'id'
+      ? page.dataset
+      : catalogString(
+          catalogs[locale],
+          `dataPages.datasets.${page.dataset}.${name}`
+        );
+  }
   if (ns === 'page') {
-    const page: Record<string, string> = {
+    const { title, text } = pageMeta(page, catalogs[locale]);
+    const values: Record<string, string> = {
+      title,
+      description: text,
       lang: locale,
-      url: SITE + localeInfo[locale].path,
+      url: SITE + sitePath(locale, page.path),
       ogLocale: localeInfo[locale].ogLocale,
       localeCode: localeInfo[locale].code,
     };
-    return page[name];
+    return values[name];
   }
   return ns === '' ? catalogString(catalogs[locale], name) : undefined;
 }
 
-function alternates(locale: Locale): string {
+function alternates(locale: Locale, page: Page): string {
   return [
     ...LOCALES.map(
       (l) =>
-        `<link rel="alternate" hreflang="${l}" href="${SITE}${localeInfo[l].path}" />`
+        `<link rel="alternate" hreflang="${l}" href="${SITE}${sitePath(l, page.path)}" />`
     ),
-    `<link rel="alternate" hreflang="x-default" href="${SITE}${localeInfo[DEFAULT_LOCALE].path}" />`,
+    `<link rel="alternate" hreflang="x-default" href="${SITE}${sitePath(DEFAULT_LOCALE, page.path)}" />`,
     ...LOCALES.filter((l) => l !== locale).map(
       (l) =>
         `<meta property="og:locale:alternate" content="${localeInfo[l].ogLocale}" />`
@@ -336,25 +429,28 @@ function alternates(locale: Locale): string {
 
 // One plain link per locale, so switching works with JS off. Names are
 // endonyms, the same on every page, so they come from the locale table.
-function localeLinks(locale: Locale): string {
+function localeLinks(locale: Locale, page: Page): string {
   return LOCALES.map((l) => {
-    const { path, name } = localeInfo[l];
+    const path = sitePath(l, page.path);
+    const { name } = localeInfo[l];
     const current =
       l === locale ? ' class="menu-active" aria-current="page"' : '';
     return `<li><a href="${withBase(path)}" hreflang="${l}" lang="${l}" data-locale-toggle="${l}"${current}>${escapeHtml(name)}</a></li>`;
   }).join('\n    ');
 }
 
-/** sitemap.xml: every locale's page with its alternates, then the apps. */
+/** sitemap.xml: every page in every locale with its alternates, then the apps. */
 function sitemap(): string {
-  const links = LOCALES.map(
-    (l) =>
-      `    <xhtml:link rel="alternate" hreflang="${l}" href="${SITE}${localeInfo[l].path}" />`
-  ).join('\n');
-  const pages = LOCALES.map(
-    (l) =>
-      `  <url>\n    <loc>${SITE}${localeInfo[l].path}</loc>\n${links}\n  </url>`
-  );
+  const pages = PAGES.filter((page) => !page.noindex).flatMap((page) => {
+    const links = LOCALES.map(
+      (l) =>
+        `    <xhtml:link rel="alternate" hreflang="${l}" href="${SITE}${sitePath(l, page.path)}" />`
+    ).join('\n');
+    return LOCALES.map(
+      (l) =>
+        `  <url>\n    <loc>${SITE}${sitePath(l, page.path)}</loc>\n${links}\n  </url>`
+    );
+  });
   const apps = stableTools.map(
     (tool) => `  <url>\n    <loc>${tool.url}/</loc>\n  </url>`
   );
@@ -371,12 +467,13 @@ ${[...pages, ...apps].join('\n')}
 
 function buildPage(): Plugin {
   const root = __dirname;
-  // Entry ids of the non-default locales' pages, e.g. <root>/fr/index.html.
-  const localePages = new Map(
-    LOCALES.filter((l) => l !== DEFAULT_LOCALE).map((l) => [
-      resolve(root, `.${localeInfo[l].path}index.html`),
-      l,
-    ])
+  // Every page but the English homepage, which is index.html itself, by its
+  // site path; its entry id is e.g. <root>/fr/data/index.html.
+  const paths = LOCALES.flatMap((l) =>
+    PAGES.map((p) => sitePath(l, p.path))
+  ).filter((path) => path !== '/');
+  const entries = new Set(
+    paths.map((path) => resolve(root, `.${path}index.html`))
   );
   const template = (): string =>
     readFileSync(resolve(root, 'index.html'), 'utf-8');
@@ -387,7 +484,7 @@ function buildPage(): Plugin {
       return {
         build: {
           rollupOptions: {
-            input: [resolve(root, 'index.html'), ...localePages.keys()],
+            input: [resolve(root, 'index.html'), ...entries],
           },
         },
       };
@@ -400,34 +497,27 @@ function buildPage(): Plugin {
       });
     },
     resolveId(id) {
-      return localePages.has(id) ? id : null;
+      return entries.has(id) ? id : null;
     },
     load(id) {
-      return localePages.has(id) ? template() : null;
+      return entries.has(id) ? template() : null;
     },
     configureServer(server) {
-      // Dev: serve index.html under each locale's path.
+      // Dev: serve index.html under each page's path.
       server.middlewares.use(async (req, res, next) => {
-        const path = (req.url ?? '').split(/[?#]/)[0];
-        const locale = LOCALES.find(
-          (l) =>
-            l !== DEFAULT_LOCALE &&
-            [
-              localeInfo[l].path,
-              localeInfo[l].path.replace(/\/$/, ''),
-              `${localeInfo[l].path}index.html`,
-            ].includes(path)
-        );
-        if (!locale) {
+        const [path] = (req.url ?? '').split(/[?#]/);
+        if (paths.includes(`${path}/`)) {
+          const query = (req.url ?? '').slice(path.length);
+          res.writeHead(301, { Location: `${path}/${query}` }).end();
+          return;
+        }
+        const page = path.replace(/index\.html$/, '');
+        if (!paths.includes(page)) {
           next();
           return;
         }
-        if (!path.endsWith('/') && !path.endsWith('.html')) {
-          res.writeHead(301, { Location: localeInfo[locale].path }).end();
-          return;
-        }
         const html = await server.transformIndexHtml(
-          `${localeInfo[locale].path}index.html`,
+          `${page}index.html`,
           template(),
           req.originalUrl
         );
@@ -438,12 +528,42 @@ function buildPage(): Plugin {
       order: 'pre',
       async handler(html, ctx) {
         const locale = localeOf(ctx.path);
+        const page = pageOf(ctx.path);
         const copy = catalogs[locale];
+        const pathOf = (path: string): string =>
+          withBase(sitePath(locale, path));
 
         let out = html.replace(
-          /<!--\s*@include\s+(\S+)\s*-->/g,
-          (_, file: string) =>
+          /<!--\s*@page\s*-->/,
+          `<!-- @include ${page.body} -->`
+        );
+        // Included markup may include more.
+        const include = /<!--\s*@include\s+(\S+)\s*-->/g;
+        while (out.search(include) !== -1) {
+          out = out.replace(include, (_, file: string) =>
             readFileSync(resolve(__dirname, 'src', file), 'utf-8')
+          );
+        }
+
+        out = out.replace(/<!--\s*@datasets\s*-->/g, () =>
+          datasetCards(copy, pathOf)
+        );
+        if (page.dataset) {
+          const markers = datasetMarkers(page.dataset, copy);
+          out = out.replace(
+            /<!--\s*@dataset-(\w+)\s*-->/g,
+            (_, name: string) => {
+              if (!(name in markers)) {
+                throw new Error(`${ctx.path}: unknown marker @dataset-${name}`);
+              }
+              return markers[name];
+            }
+          );
+        }
+        out = out.replace(
+          /<!--\s*@data-config\s*-->/g,
+          () =>
+            `<script type="application/json" id="data-config">${JSON.stringify(dataConfig(copy, locale, pathOf)).replace(/</g, '\\u003c')}</script>`
         );
 
         out = out.replace(/<!--\s*@tools\s*-->/g, () => toolCards(copy));
@@ -456,28 +576,34 @@ function buildPage(): Plugin {
         out = out.replace(/<!--\s*@version\s*-->/g, escapeHtml(version));
 
         // `<` is escaped so no string in the data can close the script element.
-        out = out.replace(
-          /<!--\s*@jsonld\s*-->/g,
-          () =>
-            `<script type="application/ld+json">${JSON.stringify(structuredData(copy, locale)).replace(/</g, '\\u003c')}</script>`
+        out = out.replace(/<!--\s*@jsonld\s*-->/g, () =>
+          page !== HOME
+            ? ''
+            : `<script type="application/ld+json">${JSON.stringify(structuredData(copy, locale)).replace(/</g, '\\u003c')}</script>`
+        );
+
+        out = out.replace(/<!--\s*@robots\s*-->/g, () =>
+          page.noindex ? '<meta name="robots" content="noindex" />' : ''
         );
 
         out = out.replace(/<!--\s*@alternates\s*-->/g, () =>
-          alternates(locale)
+          alternates(locale, page)
         );
 
         out = out.replace(/<!--\s*@locale-redirect\s*-->/g, () => {
           if (locale !== DEFAULT_LOCALE) return '';
           const paths = Object.fromEntries(
-            LOCALES.map((l) => [l, withBase(localeInfo[l].path)])
+            LOCALES.map((l) => [l, withBase(sitePath(l, page.path))])
           );
           return `<script>(${localeRedirect.toString()})(${JSON.stringify(paths)}, ${JSON.stringify(LOCALE_ALIASES)});</script>`;
         });
 
-        out = out.replace(/<!--\s*@locales\s*-->/g, () => localeLinks(locale));
+        out = out.replace(/<!--\s*@locales\s*-->/g, () =>
+          localeLinks(locale, page)
+        );
 
         out = out.replace(/\{\{\s*([\w.:-]+)\s*\}\}/g, (_, marker: string) => {
-          const value = markerValue(locale, marker);
+          const value = markerValue(locale, page, marker);
           if (value === undefined) {
             throw new Error(`${ctx.path}: unknown marker {{${marker}}}`);
           }

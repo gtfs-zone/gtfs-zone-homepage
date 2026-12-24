@@ -20,3 +20,8 @@ html {
 :root:not([data-theme='dark']) .shot-dark {
   display: none;
 }
+
+/* DaisyUI's dark primary is under 4.5:1 as text on the dark page. */
+[data-theme='dark'] .link-primary {
+  color: color-mix(in oklab, var(--color-primary) 60%, white);
+}

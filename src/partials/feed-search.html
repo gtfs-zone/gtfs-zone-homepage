@@ -1,0 +1,10 @@
+<!-- Find a feed by name; run by src/data/search.ts, hidden without JS. -->
+<search data-feed-search hidden>
+  <form>
+    <label class="block font-medium" for="feed-search">{{dataPages.searchLabel}}</label>
+    <input id="feed-search" type="search" class="input mt-2 w-full max-w-xl" autocomplete="off" spellcheck="false" aria-controls="feed-results" />
+  </form>
+  <p class="mt-2 min-h-6 text-sm opacity-80" role="status"></p>
+  <ul id="feed-results" class="max-w-xl divide-y divide-base-300"></ul>
+</search>
+<noscript><p>{{dataPages.noscript}}</p></noscript>

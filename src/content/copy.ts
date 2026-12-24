@@ -3,7 +3,7 @@
 // against it, and the regional catalogs (copy.fr-ca.ts, copy.de-ch.ts) derive
 // from those.
 //
-// page.html reads a string with `{{section.key}}`; the tool cards and feed
+// The markup reads a string with `{{section.key}}`; the tool cards and feed
 // links are built in vite.config.ts from the same catalog. Values are plain
 // text and are HTML-escaped on the way into the page. `{name}` placeholders
 // are filled by the build.
@@ -83,6 +83,183 @@ export const copy = {
     ntd: 'National Transit Database (FTA)',
     open: 'Open globe.gtfs.zone',
     sources: 'How the catalogs are combined',
+    datasets: 'All datasets',
+  },
+  // The pages under /data/. `client` is what they show from the published
+  // files, filled in the browser; the build puts it in the page.
+  dataPages: {
+    // The footer link.
+    nav: 'Data',
+    title: 'Transit data - gtfs.zone',
+    description:
+      'Public datasets from gtfs.zone: a catalog of GTFS feeds, timetables, route lines, recorded GTFS Realtime and feed checks.',
+    heading: 'Data',
+    intro:
+      'The datasets behind the gtfs.zone tools. They are public and need no account. Each one is published on its own host; this page only links to them.',
+    searchHeading: 'Find a feed',
+    searchLabel: 'Feed name, operator, place or feed id',
+    noscript: 'Looking up a feed needs JavaScript.',
+    datasetsHeading: 'Datasets',
+    // Link on a dataset card, followed off-screen by the dataset's title.
+    open: 'Files and details',
+    breadcrumb: 'Breadcrumb',
+    whatHeading: 'What it is',
+    howHeading: 'How it is made',
+    freshHeading: 'How fresh it is',
+    filesHeading: 'Files',
+    useHeading: 'How to use it',
+    exampleHeading: 'Example in JavaScript',
+    creditHeading: 'Attribution and terms',
+    sourceHeading: 'Source code',
+    termsHeading: 'Terms',
+    terms:
+      'Each feed belongs to its publisher and keeps its own license terms. Check them before you reuse the data. The license information shown here comes from the source catalogs and may be wrong or incomplete.',
+    feedCrumb: 'Feed',
+    feedTitle: 'Feed - gtfs.zone',
+    feedDescription:
+      'Addresses, license, timetables, recorded realtime and checks of one GTFS feed.',
+    datasets: {
+      'feed-catalog': {
+        title: 'Feed catalog',
+        summary:
+          'The public GTFS and GTFS Realtime feeds listed by four catalogs, with their addresses, their place and whether they answer.',
+        what: 'One entry per feed: its name, operators and place, its download and realtime addresses, the state of each address, the size of its schedule, and the license the source catalogs record. feeds.json has all of it; search.json is a smaller file for search boxes.',
+        how: 'Four public catalogs are read, and entries for the same feed are merged into one. Each schedule is downloaded if it changed, and each realtime address is checked.',
+        fresh:
+          'Made again once a day. The state of a feed is the result of that day’s check.',
+        use: 'Read feeds.json for the full list. manifest.json has the hash of each file, so you can tell whether anything changed before you download it again. These tools read the catalog:',
+        credit: 'Made from these sources:',
+      },
+      timetables: {
+        title: 'Timetables',
+        summary:
+          'The routes, stops and times of each feed as JSON, the data behind the pages on globe.gtfs.zone.',
+        what: 'One folder per feed, named by the feed’s slug; slugs.json gives the slug for each feed id. The index.json in a folder lists its files: one per route with its stops and times, a map, and fares if the feed has them. The v1 in the address is the version of the format.',
+        how: 'Each schedule in the feed catalog that can be downloaded is read and written out by route, direction and service day.',
+        fresh:
+          'Checked after each daily run of the feed catalog. A feed is made again when its schedule changes.',
+        use: 'Look up the slug of a feed, then read the index.json in its folder. This tool shows the timetables as pages:',
+        credit: 'The feeds were found through these catalogs:',
+      },
+      'route-lines': {
+        title: 'Route lines',
+        summary:
+          'The lines of every route on a map, as one file per feed and as map tiles.',
+        what: 'One gzipped file per feed, with one GeoJSON line per row. Each has the feed id (f), the route color (c) and the last date of service (z). The same lines are in one PMTiles file for drawing them all at once; globe.json names the current one, relative to its own address.',
+        how: 'The lines come from shapes.txt. Where a feed has no shapes, its stops are joined with straight lines.',
+        fresh:
+          'Made with the timetables of each feed. The map tiles are made after all feeds are done.',
+        use: 'The file of a feed is named by its slug; slugs.json on the same host gives the slug for each feed id. This tool draws the lines on a globe:',
+        credit: 'The feeds were found through these catalogs:',
+      },
+      'rt-archive': {
+        title: 'Recorded realtime',
+        summary:
+          'Recorded GTFS Realtime of a few feeds, as one TIDES data package per feed and service day.',
+        what: 'Each package has the trips that ran, the visits to each stop, the vehicle positions, and the stop time predictions the feed gave. index.json lists the days of each feed, with the number of trips and predictions and the share of the day that was recorded.',
+        how: 'The feeds are read all day and every answer is kept. Once a day the answers are turned into tables. The actual stop times are worked out from vehicle positions, not reported by the operator; the actual_source column says which ones are interpolated.',
+        fresh:
+          'Made every day at 16:00 UTC. The newest service day is one or more days old, depending on the feed.',
+        use: 'Read index.json for the feeds and days, then the datapackage.json of a day for its tables. This tool compares the predictions with the actual times:',
+        credit:
+          'The realtime feeds belong to the operators that publish them. gtfs.zone recorded them.',
+      },
+      'feed-crimes': {
+        title: 'Feed crimes',
+        summary:
+          'The feeds that fail our checks for common mistakes in GTFS data.',
+        what: 'crimes.json lists each check with the number of feeds it judged, the feeds that fail it with the evidence, and the feeds that failed and have since been fixed. The checks are opinions, and crimes.gtfs.zone explains each one.',
+        how: 'The file, the tables and the download answer of each feed in the catalog are tested against each check.',
+        fresh:
+          'Made after each daily run of the feed catalog. A feed is judged again when its file changes.',
+        use: 'Each conviction names its check (crime) and feed (feedId). This tool shows the results:',
+        credit: 'The feeds were found through these catalogs:',
+      },
+    },
+    client: {
+      updated: 'Last updated: {time}',
+      updatedLoading: 'Last updated: loading',
+      updatedMissing: 'Last updated: not available right now',
+      descriptorFailed:
+        'File sizes and the update date could not be read from {host}.',
+      file: 'File',
+      type: 'Type',
+      size: 'Size',
+      license: 'License: {license}',
+      searchLoading: 'Loading the feed list',
+      searchFailed: 'The feed list could not be loaded. Type again to retry.',
+      searchNone: 'No feed matches.',
+      searchCount: 'Matches: {count}',
+      searchCapped: 'Matches: {count}, the first {shown} are shown',
+      loading: 'Loading',
+      // {host} is where the file that did not load is published.
+      failed: 'This part could not be loaded from {host}.',
+      aboutDataset: 'About this dataset',
+      noIdHeading: 'No feed chosen',
+      noId: 'Find one by name below.',
+      unknownHeading: 'Unknown feed',
+      unknown:
+        'The catalog has no feed with the id {id}. Find one by name below.',
+      catalogFailed:
+        'The feed catalog could not be loaded from {host}, so the name and addresses of this feed are missing. Reload the page to try again.',
+      moved:
+        'The id {id} was replaced when catalog entries were merged. This is the feed it belongs to now.',
+      states: {
+        up: 'Up',
+        partial: 'Partial',
+        down: 'Down',
+        unknown: 'Inaccessible',
+      },
+      since: 'since {date}',
+      roles: {
+        scheduled: 'Schedule',
+        vehicles: 'Vehicle positions',
+        trip_updates: 'Trip updates',
+        alerts: 'Service alerts',
+        realtime: 'Realtime (type not declared)',
+      },
+      needsKey: 'needs an API key',
+      openGlobe: 'Timetables',
+      openEditor: 'Open in the editor',
+      openViewer: 'Open in the visualizer',
+      openAccuracy: 'Realtime accuracy',
+      openCrimes: 'Feed crimes',
+      detailsHeading: 'About the feed',
+      feedId: 'Feed id',
+      operators: 'Operators',
+      place: 'Place',
+      state: 'State',
+      modified: 'Schedule changed',
+      serviceDates: 'Service dates',
+      // {from} and {to} are dates.
+      range: '{from} to {to}',
+      routes: 'Routes',
+      stops: 'Stops',
+      trips: 'Trips',
+      licenses: 'License',
+      licenseUnknown: 'Unknown: the catalogs record none',
+      noRedistribution: 'The catalogs say this feed may not be redistributed.',
+      creditText: 'Required attribution',
+      listedIn: 'Listed in',
+      addressesHeading: 'Addresses',
+      noAddresses: 'The catalog has no address for this feed.',
+      realtimeFeeds: 'Realtime feeds for this schedule',
+      scheduleFeeds: 'Schedules for this realtime feed',
+      timetablePage: 'Timetables on globe.gtfs.zone',
+      timetableFiles: 'Timetable files (index.json)',
+      lineFile: 'Route lines (gzipped GeoJSON)',
+      archiveDays: 'Days recorded: {count} ({from} to {to})',
+      archiveLatest: 'The latest {shown}, each linking to its data package:',
+      recordedTable: 'Recorded days',
+      day: 'Service day',
+      predictions: 'Predictions',
+      coverage: 'Recorded',
+      crimesCount: 'Checks failed: {count}',
+      crimesPage: 'Record on crimes.gtfs.zone',
+      crimesFailed:
+        'The checks could not be read from {host}. The record there may have this feed.',
+      absent: 'Not available for this feed: {datasets}.',
+    },
   },
   // Off-screen suffix on a feed link, so the same feed name in two cards
   // does not read as one link.

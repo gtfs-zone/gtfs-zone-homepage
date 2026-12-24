@@ -1,7 +1,7 @@
 # AGENTS.md
 
-The gtfs.zone homepage: a static single page (Vite, TypeScript, Tailwind,
-DaisyUI, no framework), deployed to `https://gtfs.zone` from `v*` tags.
+The gtfs.zone homepage and the data pages under `/data/`: static pages (Vite,
+TypeScript, Tailwind, DaisyUI, no framework), deployed to `https://gtfs.zone` from `v*` tags.
 
 Deployed to its Cloudflare Worker (`wrangler.jsonc`) by `deploy.yml`: `v*`
 tags go to production, pull requests get a preview, and kept builds are served
@@ -11,7 +11,8 @@ are in gtfs-zone-infra's `tofu/apps.tf`.
 
 ## Architecture
 
-`index.html` is head only; `vite.config.ts` inlines `src/page.html` as the body,
+`index.html` is head only; `vite.config.ts` inlines a body from its `PAGES` list
+(`src/page.html` or `src/pages/*.html`) between `src/partials/`' header and footer,
 expands the `@tools` and `@tool-links` markers from web-common's `tools.json`,
 fetches each card's screenshot from `data.gtfs.zone`, reads the combined
 catalog's size for `@catalog`, and **fails the build** if a shot is missing or
@@ -29,9 +30,16 @@ in [README.md](README.md).
   `copy.de-ch.ts`) only hold overrides where the region's wording differs.
 - URLs come from `src/content/links.ts` (`{{href:name}}` in `page.html`) or
   `tools.json`. Never hardcode one elsewhere.
-- One HTML template (`index.html` + `src/page.html`), rendered once per locale
-  (`/`, `/fr/`, `/fr-ca/`, `/de/`, `/de-ch/`). Do not add a second template
-  without a reason.
+- Every page is `index.html` plus one body, rendered once per locale (`/`,
+  `/fr/`, `/fr-ca/`, `/de/`, `/de-ch/`). A new page is an entry in `PAGES`.
+- The data pages index datasets and store none
+  ([ADR 0016](https://github.com/gtfs-zone/.github/blob/main/docs/adr/0016-dataset-buckets.md)).
+  A dataset is an entry in `src/content/datasets.ts` and its prose in each
+  catalog's `dataPages.datasets`; ids are permanent. `src/data/` runs in the
+  browser on those pages only: published JSON is untrusted, so it is read
+  through `json.ts`, escaped, and linked only when http(s), and each source
+  fails on its own. Browser strings are the catalogs' `dataPages.client`,
+  embedded per locale; never import a catalog there.
 - Styles are Tailwind utilities and DaisyUI components with the apps' `light`
   and `dark` themes. No animations.
 
@@ -40,6 +48,7 @@ in [README.md](README.md).
 - **Commits**: Conventional Commits, enforced by the `commit-msg` hook. Never
   add Co-Authored-By trailers. Setup and release are in
   [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Tests**: Vitest in `tests/` (`pnpm test`, part of `pnpm check`).
 - **Copy**: no m-dashes in page copy, comments or docs. Use a colon or a semicolon.
 - **Plans**: write plans to `CURRENT_PLAN.md` at the repo root as a
   checklist (`- [ ]`), ticked off as work lands. It is neither tracked nor

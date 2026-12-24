@@ -1,0 +1,49 @@
+<!-- The header of every page. Section links go to the locale's homepage. -->
+<header class="navbar sticky top-0 z-50 border-b border-base-300 bg-base-100">
+  <div class="mx-auto flex w-full max-w-6xl items-center gap-2 px-4">
+    <a class="flex items-center gap-3" href="{{path:home}}#top">
+      <img src="/logo.svg" alt="" width="32" height="32" class="h-8 w-8 rounded-lg" />
+      <span class="text-lg font-semibold">gtfs.zone</span>
+    </a>
+    <nav class="ml-6 hidden md:block" aria-label="{{nav.tools}}">
+      <ul class="menu menu-horizontal gap-1 p-0">
+        <li><a href="{{path:home}}#tools">{{nav.tools}}</a></li>
+        <li><a href="{{path:data}}">{{nav.data}}</a></li>
+        <li><a href="{{path:home}}#gtfs">{{nav.gtfs}}</a></li>
+        <li><a href="{{path:home}}#open-source">{{nav.openSource}}</a></li>
+        <li><a href="{{path:home}}#contact">{{nav.contact}}</a></li>
+      </ul>
+    </nav>
+    <div class="ml-auto flex items-center gap-1">
+      <!-- Plain links to every locale's page (@locales), so switching works
+           with JS off; with JS a click also stores the choice
+           (src/i18n/preference.ts). -->
+      <details class="dropdown dropdown-end locale-switcher">
+        <summary class="btn btn-ghost btn-sm" title="{{controls.language}}">
+          <span aria-hidden="true">{{page:localeCode}}</span>
+          <span class="sr-only">{{controls.language}}</span>
+        </summary>
+        <ul class="menu dropdown-content z-10 mt-2 w-52 rounded-box border border-base-300 bg-base-100 p-2 shadow">
+          <!-- @locales -->
+        </ul>
+      </details>
+      <a class="btn btn-ghost btn-sm btn-square" href="{{href:source}}" title="{{controls.github}}">
+        <span class="sr-only">{{controls.github}}</span>
+        <svg class="h-5 w-5 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" aria-hidden="true">
+    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
+  </svg>
+      </a>
+      <!-- Same swap markup as the apps. Checked means dark. -->
+      <label class="btn btn-ghost btn-sm btn-square swap swap-rotate" title="{{controls.theme}}">
+        <input type="checkbox" class="theme-controller" value="dark" />
+        <span class="sr-only">{{controls.theme}}</span>
+        <svg class="swap-on h-5 w-5 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M5.64,17l-.71.71a1,1,0,0,0,0,1.41,1,1,0,0,0,1.41,0l.71-.71A1,1,0,0,0,5.64,17ZM5,12a1,1,0,0,0-1-1H3a1,1,0,0,0,0,2H4A1,1,0,0,0,5,12Zm7-7a1,1,0,0,0,1-1V3a1,1,0,0,0-2,0V4A1,1,0,0,0,12,5ZM5.64,7.05a1,1,0,0,0,.7.29,1,1,0,0,0,.71-.29,1,1,0,0,0,0-1.41l-.71-.71A1,1,0,0,0,4.93,6.34Zm12,.29a1,1,0,0,0,.7-.29l.71-.71a1,1,0,1,0-1.41-1.41L17,5.64a1,1,0,0,0,0,1.41A1,1,0,0,0,17.66,7.34ZM21,11H20a1,1,0,0,0,0,2h1a1,1,0,0,0,0-2Zm-9,8a1,1,0,0,0-1,1v1a1,1,0,0,0,2,0V20A1,1,0,0,0,12,19ZM18.36,17A1,1,0,0,0,17,18.36l.71.71a1,1,0,0,0,1.41,0,1,1,0,0,0,0-1.41ZM12,6.5A5.5,5.5,0,1,0,17.5,12,5.51,5.51,0,0,0,12,6.5Zm0,9A3.5,3.5,0,1,1,15.5,12,3.5,3.5,0,0,1,12,15.5Z" />
+  </svg>
+        <svg class="swap-off h-5 w-5 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M21.64,13a1,1,0,0,0-1.05-.14,8.05,8.05,0,0,1-3.37.73A8.15,8.15,0,0,1,9.08,5.49a8.59,8.59,0,0,1,.25-2A1,1,0,0,0,8,2.36,10.14,10.14,0,1,0,22,14.05,1,1,0,0,0,21.64,13Zm-9.5,6.69A8.14,8.14,0,0,1,7.08,5.22v.27A10.15,10.15,0,0,0,17.22,15.63a9.79,9.79,0,0,0,2.1-.22A8.11,8.11,0,0,1,12.14,19.73Z" />
+  </svg>
+      </label>
+    </div>
+  </div>
+</header>
