@@ -70,7 +70,7 @@ export const copy: Copy = {
     catalogs: 'Construit à partir de ces catalogues de flux publics :',
     // The NTD's GTFS weblinks dataset.
     ntd: 'National Transit Database (FTA, États-Unis)',
-    open: 'Ouvrir sites.gtfs.zone',
+    open: 'Ouvrir globe.gtfs.zone',
     sources: 'Comment les catalogues sont combinés',
   },
   feeds: {

@@ -18,7 +18,7 @@ export type { Tool, ToolId };
 
 export const SCREENSHOTS_BASE = 'https://data.gtfs.zone/screenshots';
 
-/** The combined feed catalog sites.gtfs.zone is built from. */
+/** The combined feed catalog globe.gtfs.zone is built from. */
 export const CATALOG_URL = 'https://data.gtfs.zone/feeds.json';
 
 export interface Shot {

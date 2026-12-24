@@ -81,7 +81,7 @@ export const copy = {
     catalogs: 'Built from these public feed catalogs:',
     // The NTD's GTFS weblinks dataset.
     ntd: 'National Transit Database (FTA)',
-    open: 'Open sites.gtfs.zone',
+    open: 'Open globe.gtfs.zone',
     sources: 'How the catalogs are combined',
   },
   // Off-screen suffix on a feed link, so the same feed name in two cards

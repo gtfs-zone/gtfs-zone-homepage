@@ -69,7 +69,7 @@ export const copy: Copy = {
     catalogs: 'Erstellt aus diesen öffentlichen Feed-Katalogen:',
     // The NTD's GTFS weblinks dataset.
     ntd: 'National Transit Database (FTA, USA)',
-    open: 'sites.gtfs.zone öffnen',
+    open: 'globe.gtfs.zone öffnen',
     sources: 'Wie die Kataloge zusammengeführt werden',
   },
   feeds: {
