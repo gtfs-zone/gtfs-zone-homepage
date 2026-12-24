@@ -1,3 +1,15 @@
+## v0.16.0 (2026-12-24)
+
+### Feat
+
+- **content**: describe the stations tool for its beta card
+
+### Fix
+
+- **deps**: update gtfs-zone-web-common to v14.1.0
+- **deps**: update gtfs-zone-web-common to v14.0.0
+- name globe.gtfs.zone in the catalog section
+
 ## v0.15.0 (2026-12-12)
 
 ### Feat
