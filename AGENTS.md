@@ -39,7 +39,9 @@ in [README.md](README.md).
   browser on those pages only: published JSON is untrusted, so it is read
   through `json.ts`, escaped, and linked only when http(s), and each source
   fails on its own. Browser strings are the catalogs' `dataPages.client`,
-  embedded per locale; never import a catalog there.
+  embedded per locale; never import a catalog there. The `dataset.json` format
+  is `public/data/dataset.schema.json`; a change to it also goes in every
+  catalog's `dataPages.format.fields` and in `src/data/descriptor.ts`.
 - Styles are Tailwind utilities and DaisyUI components with the apps' `light`
   and `dark` themes. No animations.
 

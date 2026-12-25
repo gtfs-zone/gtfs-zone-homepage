@@ -104,6 +104,11 @@ export const copy = {
     searchLabel: 'Feed name, operator, place or feed id',
     noscript: 'Looking up a feed needs JavaScript.',
     datasetsHeading: 'Datasets',
+    // Followed by the link to index.json.
+    listAsJson: 'This list as JSON:',
+    selfDescribed:
+      'Each dataset describes itself in a file named dataset.json.',
+    formatLink: 'The dataset.json format',
     // Link on a dataset card, followed off-screen by the dataset's title.
     open: 'Files and details',
     breadcrumb: 'Breadcrumb',
@@ -111,6 +116,9 @@ export const copy = {
     howHeading: 'How it is made',
     freshHeading: 'How fresh it is',
     filesHeading: 'Files',
+    descriptorHeading: 'This page as JSON',
+    // Followed by the link to the dataset's dataset.json.
+    descriptorBody: 'The update date and the file list come from this file:',
     useHeading: 'How to use it',
     exampleHeading: 'Example in JavaScript',
     creditHeading: 'Attribution and terms',
@@ -171,21 +179,89 @@ export const copy = {
       'feed-crimes': {
         title: 'Feed crimes',
         summary:
-          'The feeds that fail our checks for common mistakes in GTFS data.',
+          'The feeds that fail our checks for common mistakes and bad practice.',
         what: 'crimes.json lists each check with the number of feeds it judged, the feeds that fail it with the evidence, and the feeds that failed and have since been fixed. The checks are opinions, and crimes.gtfs.zone explains each one.',
         how: 'The file, the tables and the download answer of each feed in the catalog are tested against each check.',
         fresh:
           'Made after each daily run of the feed catalog. A feed is judged again when its file changes.',
-        use: 'Each conviction names its check (crime) and feed (feedId). This tool shows the results:',
+        use: 'Each entry in convictions names its check (crime) and feed (feedId). This tool shows the results:',
         credit: 'The feeds were found through these catalogs:',
       },
+    },
+    // /data/format/. `fields` has one entry per property in
+    // public/data/dataset.schema.json, which says which are required.
+    format: {
+      title: 'The dataset.json format',
+      intro:
+        'Each dataset on gtfs.zone describes itself in a file named dataset.json, published next to the data. It says where the files are, when they changed and which code makes them. This page is the whole format, version 1.',
+      exampleHeading: 'Example',
+      exampleBody: 'The description of the recorded realtime dataset:',
+      fieldsHeading: 'Fields',
+      fieldsBody:
+        'An optional field is left out when its value is unknown; it is never null. Ignore fields you do not know: new ones can appear without a new version.',
+      schemaBody: 'The same rules as a JSON Schema:',
+      groups: {
+        root: 'The file',
+        dataset: 'Each dataset, in datasets',
+        file: 'Each file, in files',
+        credit: 'Each credit, in attribution',
+      },
+      field: 'Field',
+      required: 'Required',
+      yes: 'yes',
+      no: 'no',
+      meaning: 'Meaning',
+      fields: {
+        root: {
+          $schema:
+            'The URL of the JSON Schema. Always written, but accept a file without it.',
+          version: 'The version of the format: 1.',
+          datasets: 'The datasets published next to this file.',
+        },
+        dataset: {
+          id: 'The permanent id, also the address of the page: gtfs.zone/data/<id>/.',
+          modified: 'When the data was last published, in UTC.',
+          files:
+            'The few files to start from. Large sets are reached through index.',
+          source: 'The repository of the code that makes the data.',
+          index: 'The URL of the file that lists everything in the dataset.',
+          feed_url:
+            'The URL of one feed in the dataset, with {feedId} in place of its id.',
+          license:
+            'The license of the dataset: an SPDX id or a URL. Each feed keeps its own terms.',
+          attribution: 'Whom to credit.',
+        },
+        file: {
+          path: 'The path, relative to dataset.json.',
+          type: 'The media type.',
+          bytes: 'The size of the uncompressed file in bytes.',
+          sha256: 'The SHA-256 hash of the file.',
+        },
+        credit: {
+          name: 'The name to credit.',
+          url: 'Its website.',
+        },
+      },
+      findHeading: 'Find every dataset from code',
+      findBody:
+        'index.json gives the page and the dataset.json URL of each dataset. One dataset.json can describe several datasets, so look yours up by id.',
+      addHeading: 'Add a dataset',
+      steps: [
+        'Publish the data in a bucket of its own, readable from any origin (Access-Control-Allow-Origin: *).',
+        'Put dataset.json next to it, written last in each publish run, so it never names a file that is not there yet. Check it against the JSON Schema.',
+        'Open a pull request on this site’s repository: one entry in src/content/datasets.ts, and its text in English, French and German. The id is permanent.',
+      ],
+      repo: 'This site’s repository',
     },
     client: {
       updated: 'Last updated: {time}',
       updatedLoading: 'Last updated: loading',
       updatedMissing: 'Last updated: not available right now',
-      descriptorFailed:
-        'File sizes and the update date could not be read from {host}.',
+      descriptorMissing:
+        'There is no file at this address yet (404), so file sizes and the update date are missing.',
+      descriptorUnread:
+        'This page could not read this file, so file sizes and the update date are missing.',
+      showJson: 'Show the file',
       file: 'File',
       type: 'Type',
       size: 'Size',
@@ -263,6 +339,24 @@ export const copy = {
       crimesFailed:
         'The checks could not be read from {host}. The record there may have this feed.',
       absent: 'Not available for this feed: {datasets}.',
+      sourcesHeading: 'Where this page comes from',
+      sourcesBody: 'Your browser made this page from these files:',
+      // What each file gives the page.
+      sources: {
+        catalog: 'name, license, addresses',
+        slugs: 'timetable page',
+        archive: 'recorded days',
+        crimes: 'checks failed',
+      },
+      sourceStates: {
+        loading: 'loading',
+        ok: 'read',
+        missing: 'not there (404)',
+        failed: 'not readable from this page',
+      },
+      sourcesFormat:
+        'Each belongs to a dataset that describes itself in a dataset.json.',
+      formatLink: 'The dataset.json format',
     },
   },
   // Off-screen suffix on a feed link, so the same feed name in two cards

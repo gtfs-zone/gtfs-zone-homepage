@@ -8,6 +8,7 @@ import {
   editorLink,
   FAILED,
   LOADING,
+  MISSING,
   parseCatalog,
   parseCrimes,
   parseSlugs,
@@ -151,6 +152,23 @@ describe('failing sources', () => {
     );
     expect(sections.absent).toBe('');
     expect(sections.details).toContain('SunTran');
+  });
+
+  it('names every file behind the page, linked unless it is a 404', () => {
+    const { sections } = render(SCHEDULE, { slugs: MISSING, crimes: FAILED });
+    expect(sections.sources).toContain(
+      'href="https://data.gtfs.zone/feeds.json"'
+    );
+    expect(sections.sources).toContain(
+      'href="https://crimes.gtfs.zone/data/crimes.json"'
+    );
+    expect(sections.sources).toContain('not readable from this page');
+    expect(sections.sources).toContain(
+      '<span>https://globe.gtfs.zone/slugs.json'
+    );
+    expect(sections.sources).toContain('href="/data/format/"');
+    expect(sections.timetables).toContain('from globe.gtfs.zone');
+    expect(render(null).sections.sources).toBe('');
   });
 
   it('shows loading while a source is', () => {

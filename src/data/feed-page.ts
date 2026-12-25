@@ -5,13 +5,20 @@ import type { DataConfig } from './config';
 import {
   FAILED,
   LOADING,
+  MISSING,
   parseCatalog,
   parseCrimes,
   parseSlugs,
   type Source,
 } from './feed';
 import { renderFeedPage, SECTIONS, type FeedSources } from './feed-render';
-import { loadArchive, loadCrimes, loadFeeds, loadSlugs } from './sources';
+import {
+  loadArchive,
+  loadCrimes,
+  loadFeeds,
+  loadSlugs,
+  MissingError,
+} from './sources';
 
 export function initFeedPage(root: HTMLElement, config: DataConfig): void {
   const id = new URLSearchParams(location.search).get('id')?.trim() || null;
@@ -73,7 +80,7 @@ export function initFeedPage(root: HTMLElement, config: DataConfig): void {
       return { state: 'ok', value: parse(await load()) };
     } catch (error) {
       console.warn('[data] source failed:', error);
-      return FAILED;
+      return error instanceof MissingError ? MISSING : FAILED;
     }
   };
   const settle = <K extends keyof FeedSources>(

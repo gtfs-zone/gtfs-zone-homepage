@@ -13,10 +13,15 @@ import {
 } from './json';
 
 export type Source<T> =
-  { state: 'loading' } | { state: 'failed' } | { state: 'ok'; value: T };
+  | { state: 'loading' }
+  | { state: 'failed' }
+  /** The host has no such file. */
+  | { state: 'missing' }
+  | { state: 'ok'; value: T };
 
 export const LOADING = { state: 'loading' } as const;
 export const FAILED = { state: 'failed' } as const;
+export const MISSING = { state: 'missing' } as const;
 
 export const ROLES = [
   'scheduled',

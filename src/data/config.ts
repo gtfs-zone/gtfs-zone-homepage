@@ -9,6 +9,8 @@ export interface DataConfig {
   copy: Copy['dataPages']['client'];
   /** Site path of the feed page; a feed is `?id=<feedId>` on it. */
   feedPath: string;
+  /** Site path of the page on the dataset.json format. */
+  formatPath: string;
   datasets: Record<
     DatasetId,
     { title: string; path: string; descriptor: string }

@@ -1,14 +1,15 @@
-// A producer's dataset.json, version 1
-// (https://github.com/gtfs-zone/.github/tree/main/docs/adr, ADR 0016). Readers
-// ignore fields they do not know; a malformed entry is left out.
+// A producer's dataset.json, version 1. Its rules are
+// public/data/dataset.schema.json; tests hold this parser to the same required
+// fields, but for `$schema`, which readers do not need. Unknown fields are
+// ignored and a malformed entry is left out.
 
 import { count, httpUrl, isObject, text } from './json';
 
 export interface DatasetFile {
   path: string;
   url: string;
-  type?: string;
-  bytes?: number;
+  type: string;
+  bytes: number;
 }
 
 export interface DatasetInfo {
@@ -17,7 +18,7 @@ export interface DatasetInfo {
   files: DatasetFile[];
   /** An SPDX id or a URL. */
   license?: string;
-  attribution: { name: string; url?: string }[];
+  attribution: { name: string; url: string }[];
 }
 
 function parseFile(raw: unknown, base: string): DatasetFile | null {
@@ -25,7 +26,9 @@ function parseFile(raw: unknown, base: string): DatasetFile | null {
     return null;
   }
   const path = text(raw.path);
-  if (!path) {
+  const type = text(raw.type);
+  const bytes = count(raw.bytes);
+  if (!path || !type || bytes === undefined) {
     return null;
   }
   let url: URL;
@@ -38,7 +41,7 @@ function parseFile(raw: unknown, base: string): DatasetFile | null {
   if (url.origin !== new URL(base).origin) {
     return null;
   }
-  return { path, url: url.href, type: text(raw.type), bytes: count(raw.bytes) };
+  return { path, url: url.href, type, bytes };
 }
 
 /**
@@ -59,7 +62,12 @@ export function parseDescriptor(
     }
     const id = text(raw.id);
     const modified = new Date(text(raw.modified) ?? NaN);
-    if (!id || Number.isNaN(modified.getTime()) || !Array.isArray(raw.files)) {
+    if (
+      !id ||
+      Number.isNaN(modified.getTime()) ||
+      !Array.isArray(raw.files) ||
+      !httpUrl(raw.source)
+    ) {
       console.warn(`[data] ${url}: malformed dataset left out`, raw.id);
       continue;
     }
@@ -73,7 +81,8 @@ export function parseDescriptor(
       license: text(raw.license),
       attribution: attribution.filter(isObject).flatMap((credit) => {
         const name = text(credit.name);
-        return name ? [{ name, url: httpUrl(credit.url) }] : [];
+        const link = httpUrl(credit.url);
+        return name && link ? [{ name, url: link }] : [];
       }),
     });
   }

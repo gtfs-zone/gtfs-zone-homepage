@@ -23,7 +23,14 @@ import {
   formatPercent,
 } from './format';
 import { httpUrl, own, text, type Json } from './json';
-import { ARCHIVE_BASE, GLOBE_BASE } from './sources';
+import {
+  ARCHIVE_BASE,
+  ARCHIVE_URL,
+  CRIMES_URL,
+  FEEDS_URL,
+  GLOBE_BASE,
+  SLUGS_URL,
+} from './sources';
 
 export interface FeedSources {
   catalog: Source<Catalog>;
@@ -46,8 +53,16 @@ export const SECTIONS = [
   'rt-archive',
   'feed-crimes',
   'absent',
+  'sources',
 ] as const;
 type SectionId = (typeof SECTIONS)[number];
+
+const SOURCE_URLS: Record<keyof FeedSources, string> = {
+  catalog: FEEDS_URL,
+  slugs: SLUGS_URL,
+  archive: ARCHIVE_URL,
+  crimes: CRIMES_URL,
+};
 
 const DAYS_SHOWN = 7;
 const HEADING = 'text-2xl font-bold tracking-tight';
@@ -77,6 +92,7 @@ export function renderFeedPage(
   }
 
   const { catalog, slugs, archive, crimes } = sources;
+  sections.sources = sourceList(sources, config);
   const lookup = catalog.state === 'ok' ? catalog.value : undefined;
   const id = lookup?.feed(requested)
     ? requested
@@ -134,7 +150,7 @@ export function renderFeedPage(
       ? paragraph(escapeHtml(fill(copy.moved, { id: requested })))
       : '',
     catalog.state === 'loading' ? paragraph(escapeHtml(copy.loading)) : '',
-    catalog.state === 'failed'
+    catalog.state === 'failed' || catalog.state === 'missing'
       ? alert(fill(copy.catalogFailed, { host: 'data.gtfs.zone' }))
       : '',
     buttons ? `<div class="mt-4 flex flex-wrap gap-2">${buttons}</div>` : '',
@@ -183,7 +199,7 @@ export function renderFeedPage(
     const content =
       source.state === 'loading'
         ? paragraph(escapeHtml(copy.loading))
-        : source.state === 'failed'
+        : source.state !== 'ok'
           ? paragraph(failure)
           : body;
     return `<h2 class="${HEADING}">${escapeHtml(title)}</h2>${content}
@@ -250,6 +266,28 @@ export function renderFeedPage(
     sections.absent = `<p class="opacity-80">${escapeHtml(fill(copy.absent, { datasets: titles.join(', ') }))}</p>`;
   }
   return { title: name, sections };
+}
+
+/** The files behind the page, each with how reading it went. */
+function sourceList(
+  sources: FeedSources,
+  { copy, formatPath }: DataConfig
+): string {
+  const items = (Object.keys(SOURCE_URLS) as (keyof FeedSources)[]).map(
+    (name) => {
+      const url = SOURCE_URLS[name];
+      const { state } = sources[name];
+      const file =
+        state === 'missing'
+          ? `<span>${escapeHtml(url)}</span>`
+          : externalLink(url);
+      return `<li>${file}: ${escapeHtml(copy.sources[name])} (${escapeHtml(copy.sourceStates[state])})</li>`;
+    }
+  );
+  return `<h2 class="${HEADING}">${escapeHtml(copy.sourcesHeading)}</h2>
+    ${paragraph(escapeHtml(copy.sourcesBody))}
+    <ul class="mt-2 list-disc pl-6 wrap-anywhere">${items.join('')}</ul>
+    <p class="mt-4">${escapeHtml(copy.sourcesFormat)} <a class="link link-primary" href="${escapeHtml(formatPath)}">${escapeHtml(copy.formatLink)}</a></p>`;
 }
 
 function details(feed: CatalogFeed, { copy, lang }: DataConfig): string {

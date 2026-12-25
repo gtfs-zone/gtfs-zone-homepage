@@ -1,6 +1,6 @@
 // Holds: a producer's dataset.json is read as ADR 0016 describes it, and a
 // malformed one costs only what it describes.
-// https://github.com/gtfs-zone/.github/blob/main/docs/adr/0016-dataset-buckets.md
+// https://gtfs.zone/data/format/ (public/data/dataset.schema.json)
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { parseDescriptor } from '../src/data/descriptor';
@@ -57,27 +57,36 @@ describe('parseDescriptor', () => {
       dataset({ id: 3 }),
       dataset({ id: 'no-date', modified: 'yesterday' }),
       dataset({ id: 'no-files', files: undefined }),
+      dataset({ id: 'no-source', source: 'here' }),
       dataset({ id: 'empty', files: [] }),
       dataset()
     );
     expect([...found.keys()]).toEqual(['empty', 'rt-archive']);
   });
 
-  it('leaves out files without a path, or on another host', () => {
+  it('leaves out incomplete files, and paths to another host', () => {
+    const type = 'application/json';
     const files = [
       null,
       { bytes: 1 },
-      { path: 'javascript:alert(1)' },
-      { path: 'https://example.com/x.json' },
-      { path: '//example.com/x.json' },
-      { path: 'a.json', bytes: '12' },
+      { path: 'untyped.json', bytes: 1 },
+      { path: 'unsized.json', type, bytes: '12' },
+      { path: 'javascript:alert(1)', type, bytes: 1 },
+      { path: 'https://example.com/x.json', type, bytes: 1 },
+      { path: '//example.com/x.json', type, bytes: 1 },
+      { path: 'a.json', type, bytes: 1 },
     ];
     expect(read(dataset({ files })).get('rt-archive')?.files).toEqual([
-      { path: 'a.json', url: 'https://rt-archive.gtfs.zone/a.json' },
+      {
+        path: 'a.json',
+        url: 'https://rt-archive.gtfs.zone/a.json',
+        type,
+        bytes: 1,
+      },
     ]);
   });
 
-  it('drops an attribution link that is not http(s)', () => {
+  it('leaves out a credit without an http(s) link', () => {
     const attribution = [
       { name: 'A', url: 'https://a.example' },
       { name: 'B', url: 'javascript:alert(1)' },
@@ -86,6 +95,6 @@ describe('parseDescriptor', () => {
     ];
     expect(
       read(dataset({ attribution })).get('rt-archive')?.attribution
-    ).toEqual([{ name: 'A', url: 'https://a.example' }, { name: 'B' }]);
+    ).toEqual([{ name: 'A', url: 'https://a.example' }]);
   });
 });

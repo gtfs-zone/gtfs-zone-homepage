@@ -7,7 +7,11 @@ import type { Copy } from './src/content/copy';
 import {
   dataConfig,
   datasetCards,
+  datasetIndex,
   datasetMarkers,
+  formatMarkers,
+  INDEX_PATH,
+  jsonLinks,
 } from './src/content/data-pages';
 import { DATASET_IDS, type DatasetId } from './src/content/datasets';
 import { editorLink, feeds, visualizerLink } from './src/content/feeds';
@@ -49,6 +53,8 @@ import { localeRedirect } from './src/i18n/preference';
 //      @catalog:         the combined catalog's download link, with its size
 //      @datasets:        a card per dataset
 //      @dataset-*:       one dataset's files, tools, example, credits and source
+//      @format-*:        the format page's example, field tables, code and steps
+//      @json-*:          links to index.json and the schema
 //      @data-config:     the strings and addresses src/data/ reads
 //   3. @version:         stamp the build version from git tags
 //   4. @jsonld:          on the homepage, emit the schema.org JSON-LD from structured-data.ts
@@ -94,6 +100,7 @@ const PAGES: Page[] = [
     body: 'pages/dataset.html',
     dataset,
   })),
+  { path: 'data/format/', body: 'pages/format.html' },
   { path: 'data/feed/', body: 'pages/feed.html', noindex: true },
 ];
 
@@ -349,6 +356,11 @@ function pageMeta(page: Page, copy: Copy): { title: string; text: string } {
         title: copy.dataPages.title,
         text: copy.dataPages.description,
       };
+    case 'data/format/':
+      return {
+        title: `${copy.dataPages.format.title} - gtfs.zone`,
+        text: copy.dataPages.format.intro,
+      };
     case 'data/feed/':
       return {
         title: copy.dataPages.feedTitle,
@@ -373,7 +385,7 @@ function catalogString(copy: Copy, key: string): string | undefined {
 
 /**
  * The value behind a `{{...}}` marker: `href:<name>` is a URL from links.ts,
- * `path:<name>` the locale's path of a page (`home`, `data`), `page:<name>` a
+ * `path:<name>` the locale's path of a page (`home`, `data`, `format`), `page:<name>` a
  * value of the page, `dataset:<name>` one of its dataset, anything else a
  * catalog key.
  */
@@ -387,7 +399,11 @@ function markerValue(
     return (links as Record<string, string>)[name];
   }
   if (ns === 'path') {
-    const paths: Record<string, string> = { home: '', data: 'data/' };
+    const paths: Record<string, string> = {
+      home: '',
+      data: 'data/',
+      format: 'data/format/',
+    };
     return name in paths ? withBase(sitePath(locale, paths[name])) : undefined;
   }
   if (ns === 'dataset' && page.dataset) {
@@ -415,6 +431,11 @@ function markerValue(
 
 function alternates(locale: Locale, page: Page): string {
   return [
+    ...(page.path === 'data/'
+      ? [
+          `<link rel="alternate" type="application/json" href="${SITE}${INDEX_PATH}" />`,
+        ]
+      : []),
     ...LOCALES.map(
       (l) =>
         `<link rel="alternate" hreflang="${l}" href="${SITE}${sitePath(l, page.path)}" />`
@@ -475,6 +496,7 @@ function buildPage(): Plugin {
   const entries = new Set(
     paths.map((path) => resolve(root, `.${path}index.html`))
   );
+  const indexJson = `${JSON.stringify(datasetIndex(SITE), null, 2)}\n`;
   const template = (): string =>
     readFileSync(resolve(root, 'index.html'), 'utf-8');
 
@@ -495,6 +517,11 @@ function buildPage(): Plugin {
         fileName: 'sitemap.xml',
         source: sitemap(),
       });
+      this.emitFile({
+        type: 'asset',
+        fileName: INDEX_PATH.slice(1),
+        source: indexJson,
+      });
     },
     resolveId(id) {
       return entries.has(id) ? id : null;
@@ -506,6 +533,10 @@ function buildPage(): Plugin {
       // Dev: serve index.html under each page's path.
       server.middlewares.use(async (req, res, next) => {
         const [path] = (req.url ?? '').split(/[?#]/);
+        if (path === INDEX_PATH) {
+          res.setHeader('Content-Type', 'application/json').end(indexJson);
+          return;
+        }
         if (paths.includes(`${path}/`)) {
           const query = (req.url ?? '').slice(path.length);
           res.writeHead(301, { Location: `${path}/${query}` }).end();
@@ -548,18 +579,20 @@ function buildPage(): Plugin {
         out = out.replace(/<!--\s*@datasets\s*-->/g, () =>
           datasetCards(copy, pathOf)
         );
-        if (page.dataset) {
-          const markers = datasetMarkers(page.dataset, copy);
-          out = out.replace(
-            /<!--\s*@dataset-(\w+)\s*-->/g,
-            (_, name: string) => {
-              if (!(name in markers)) {
-                throw new Error(`${ctx.path}: unknown marker @dataset-${name}`);
-              }
-              return markers[name];
+        const markers: Record<string, Record<string, string>> = {
+          dataset: page.dataset ? datasetMarkers(page.dataset, copy) : {},
+          format: formatMarkers(copy),
+          json: jsonLinks(SITE, withBase),
+        };
+        out = out.replace(
+          /<!--\s*@(dataset|format|json)-(\w+)\s*-->/g,
+          (_, group: string, name: string) => {
+            if (!(name in markers[group])) {
+              throw new Error(`${ctx.path}: unknown marker @${group}-${name}`);
             }
-          );
-        }
+            return markers[group][name];
+          }
+        );
         out = out.replace(
           /<!--\s*@data-config\s*-->/g,
           () =>

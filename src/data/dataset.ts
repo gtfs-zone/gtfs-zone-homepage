@@ -5,8 +5,9 @@ import { fill } from '../i18n/fill';
 import type { DataConfig } from './config';
 import { parseDescriptor, type DatasetInfo } from './descriptor';
 import { escapeHtml, externalLink, formatBytes, formatTime } from './format';
+import { FAILED, MISSING, type Source } from './feed';
 import { httpUrl } from './json';
-import { loadDescriptor } from './sources';
+import { loadDescriptor, MissingError } from './sources';
 
 function filesTable(info: DatasetInfo, { copy, lang }: DataConfig): string {
   const rows = info.files
@@ -14,7 +15,7 @@ function filesTable(info: DatasetInfo, { copy, lang }: DataConfig): string {
       (file) => `<tr>
         <td class="wrap-anywhere">${externalLink(file.url, file.path)}</td>
         <td class="hidden sm:table-cell">${escapeHtml(file.type)}</td>
-        <td class="whitespace-nowrap text-right">${file.bytes === undefined ? '' : escapeHtml(formatBytes(file.bytes, lang))}</td>
+        <td class="whitespace-nowrap text-right">${escapeHtml(formatBytes(file.bytes, lang))}</td>
       </tr>`
     )
     .join('');
@@ -28,7 +29,7 @@ function credits(info: DatasetInfo, { copy }: DataConfig): string {
   const license = info.license;
   return `${
     info.attribution.length > 0
-      ? `<ul class="mt-2 list-disc pl-6">${info.attribution.map(({ name, url }) => `<li>${url ? externalLink(url, name) : escapeHtml(name)}</li>`).join('')}</ul>`
+      ? `<ul class="mt-2 list-disc pl-6">${info.attribution.map(({ name, url }) => `<li>${externalLink(url, name)}</li>`).join('')}</ul>`
       : ''
   }${
     license
@@ -37,21 +38,60 @@ function credits(info: DatasetInfo, { copy }: DataConfig): string {
   }`;
 }
 
-async function read(
+/** The descriptor's link, unlinked when there is no file, and its content. */
+function showDescriptor(
   id: string,
-  descriptor: string
-): Promise<DatasetInfo | undefined> {
+  result: Source<unknown>,
+  descriptor: string,
+  { copy }: DataConfig
+): void {
+  const box = document.querySelector(`[data-descriptor="${id}"]`);
+  if (!box || result.state === 'loading') {
+    return;
+  }
+  if (result.state === 'missing') {
+    box.innerHTML = `<p class="mt-2 wrap-anywhere">${escapeHtml(descriptor)}</p>`;
+  }
+  box.insertAdjacentHTML(
+    'beforeend',
+    result.state === 'ok'
+      ? `<details class="mt-2">
+          <summary class="cursor-pointer">${escapeHtml(copy.showJson)}</summary>
+          <pre class="mt-2 max-h-96 overflow-auto rounded-box border border-base-300 bg-base-200 p-4 text-sm" tabindex="0"><code>${escapeHtml(JSON.stringify(result.value, null, 2))}</code></pre>
+        </details>`
+      : `<p class="mt-2">${escapeHtml(result.state === 'missing' ? copy.descriptorMissing : copy.descriptorUnread)}</p>`
+  );
+  if (result.state === 'ok') {
+    const alternate = document.createElement('link');
+    alternate.rel = 'alternate';
+    alternate.type = 'application/json';
+    alternate.href = descriptor;
+    document.head.append(alternate);
+  }
+}
+
+async function load(descriptor: string): Promise<Source<unknown>> {
   try {
-    const info = parseDescriptor(
-      await loadDescriptor(descriptor),
-      descriptor
-    ).get(id);
+    return { state: 'ok', value: await loadDescriptor(descriptor) };
+  } catch (error) {
+    console.warn('[data] descriptor failed:', error);
+    return error instanceof MissingError ? MISSING : FAILED;
+  }
+}
+
+function parse(
+  id: string,
+  doc: unknown,
+  descriptor: string
+): DatasetInfo | undefined {
+  try {
+    const info = parseDescriptor(doc, descriptor).get(id);
     if (!info) {
       console.warn(`[data] ${descriptor} does not describe ${id}`);
     }
     return info;
   } catch (error) {
-    console.warn('[data] descriptor failed:', error);
+    console.warn('[data] descriptor malformed:', error);
     return undefined;
   }
 }
@@ -64,19 +104,18 @@ export function initDatasets(config: DataConfig): void {
       const id = updated.dataset.updated as keyof typeof datasets;
       const { descriptor } = datasets[id];
       updated.textContent = copy.updatedLoading;
-      const info = await read(id, descriptor);
-      const files = document.querySelector(`[data-files="${id}"]`);
+      const result = await load(descriptor);
+      showDescriptor(id, result, descriptor, config);
+      const info =
+        result.state === 'ok' ? parse(id, result.value, descriptor) : undefined;
       if (!info) {
         updated.textContent = copy.updatedMissing;
-        files?.insertAdjacentHTML(
-          'beforeend',
-          `<p class="mt-4 text-sm opacity-80">${escapeHtml(fill(copy.descriptorFailed, { host: new URL(descriptor).host }))}</p>`
-        );
         return;
       }
       updated.innerHTML = fill(escapeHtml(copy.updated), {
         time: `<time datetime="${info.modified.toISOString()}">${escapeHtml(formatTime(info.modified, config.lang))}</time>`,
       });
+      const files = document.querySelector(`[data-files="${id}"]`);
       if (files && info.files.length > 0) {
         files.innerHTML = filesTable(info, config);
       }

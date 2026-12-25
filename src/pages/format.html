@@ -1,0 +1,39 @@
+<!-- /data/format/: the dataset.json format. Required fields come from
+     public/data/dataset.schema.json. -->
+<main id="top">
+  <div class="mx-auto max-w-6xl px-4 py-12">
+    <nav class="breadcrumbs text-sm" aria-label="{{dataPages.breadcrumb}}">
+      <ul>
+        <li><a class="link link-hover" href="{{path:data}}">{{dataPages.heading}}</a></li>
+        <li aria-current="page">{{dataPages.format.title}}</li>
+      </ul>
+    </nav>
+    <h1 class="mt-2 text-4xl font-bold tracking-tight wrap-anywhere">{{dataPages.format.title}}</h1>
+    <p class="mt-4 max-w-3xl">{{dataPages.format.intro}}</p>
+
+    <div class="mt-8 grid max-w-3xl grid-cols-1 gap-8">
+      <section>
+        <h2 class="text-2xl font-bold tracking-tight">{{dataPages.format.exampleHeading}}</h2>
+        <p class="mt-2">{{dataPages.format.exampleBody}}</p>
+        <!-- @format-example -->
+      </section>
+      <section>
+        <h2 class="text-2xl font-bold tracking-tight">{{dataPages.format.fieldsHeading}}</h2>
+        <p class="mt-2">{{dataPages.format.fieldsBody}}</p>
+        <p class="mt-2">{{dataPages.format.schemaBody}} <!-- @json-schema --></p>
+        <!-- @format-fields -->
+      </section>
+      <section>
+        <h2 class="text-2xl font-bold tracking-tight">{{dataPages.format.findHeading}}</h2>
+        <p class="mt-2">{{dataPages.format.findBody}}</p>
+        <p class="mt-2"><!-- @json-index --></p>
+        <!-- @format-find -->
+      </section>
+      <section>
+        <h2 class="text-2xl font-bold tracking-tight">{{dataPages.format.addHeading}}</h2>
+        <!-- @format-steps -->
+        <p class="mt-4"><a class="link link-primary" href="{{href:homepageRepo}}">{{dataPages.format.repo}}</a></p>
+      </section>
+    </div>
+  </div>
+</main>
