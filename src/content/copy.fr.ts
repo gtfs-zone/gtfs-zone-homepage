@@ -61,6 +61,10 @@ export const copy: Copy = {
       name: 'Gestionnaire temps réel',
       body: 'Gérez votre propre flux GTFS Realtime : traceurs, positions des véhicules, mises à jour de trajets et alertes de service. Compte requis.',
     },
+    stations: {
+      name: 'Stations',
+      body: 'Explorez l’intérieur des stations du monde entier : entrées, quais, niveaux et cheminements, à partir de flux GTFS et d’OpenStreetMap.',
+    },
   },
   data: {
     heading: 'Parcourir les données',

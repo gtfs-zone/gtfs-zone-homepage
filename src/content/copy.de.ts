@@ -60,6 +60,10 @@ export const copy: Copy = {
       name: 'Echtzeit-Verwaltung',
       body: 'Einen eigenen GTFS-Realtime-Feed betreiben: Tracker, Fahrzeugpositionen, Fahrtaktualisierungen und Störungsmeldungen. Konto nötig.',
     },
+    stations: {
+      name: 'Stationen',
+      body: 'Ein Blick in Stationen weltweit: Eingänge, Bahnsteige, Ebenen und die Wege dazwischen, aus GTFS-Feeds und OpenStreetMap.',
+    },
   },
   data: {
     heading: 'Daten ansehen',
