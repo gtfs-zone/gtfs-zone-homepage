@@ -33,15 +33,18 @@ in [README.md](README.md).
 - Every page is `index.html` plus one body, rendered once per locale (`/`,
   `/fr/`, `/fr-ca/`, `/de/`, `/de-ch/`). A new page is an entry in `PAGES`.
 - The data pages index datasets and store none
-  ([ADR 0016](https://github.com/gtfs-zone/.github/blob/main/docs/adr/0016-dataset-buckets.md)).
+  ([ADR 0016](https://github.com/gtfs-zone/.github/blob/main/docs/adr/0016-dataset-buckets.md),
+  [ADR 0017](https://github.com/gtfs-zone/.github/blob/main/docs/adr/0017-data-package-descriptors.md)).
   A dataset is an entry in `src/content/datasets.ts` and its prose in each
   catalog's `dataPages.datasets`; ids are permanent. `src/data/` runs in the
   browser on those pages only: published JSON is untrusted, so it is read
   through `json.ts`, escaped, and linked only when http(s), and each source
   fails on its own. Browser strings are the catalogs' `dataPages.client`,
-  embedded per locale; never import a catalog there. The `dataset.json` format
-  is `public/data/dataset.schema.json`; a change to it also goes in every
-  catalog's `dataPages.format.fields` and in `src/data/descriptor.ts`.
+  embedded per locale; never import a catalog there. A dataset is
+  described by its producer's `datapackage.json`, a standard Data Package read
+  by `src/data/descriptor.ts`. A new field under `gtfs_zone` also goes in
+  `EXTRA_FIELDS` in `src/content/data-pages.ts` and in every catalog's
+  `dataPages.format.fields`; never add one the standard already has.
 - Styles are Tailwind utilities and DaisyUI components with the apps' `light`
   and `dark` themes. No animations.
 

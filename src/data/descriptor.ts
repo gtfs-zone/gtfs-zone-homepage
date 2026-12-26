@@ -1,90 +1,111 @@
-// A producer's dataset.json, version 1. Its rules are
-// public/data/dataset.schema.json; tests hold this parser to the same required
-// fields, but for `$schema`, which readers do not need. Unknown fields are
-// ignored and a malformed entry is left out.
+// A dataset's datapackage.json: a Data Package, version 2, with this site's
+// extra fields under `gtfs_zone` (https://gtfs.zone/data/format/). Published
+// JSON is untrusted: a field of the wrong type reads as missing, and a
+// malformed entry is left out.
 
-import { count, httpUrl, isObject, text } from './json';
+import { count, httpUrl, isObject, object, text } from './json';
 
-export interface DatasetFile {
+export interface PackageFile {
   path: string;
   url: string;
-  type: string;
-  bytes: number;
+  /** The media type, or the format without one. */
+  type?: string;
+  bytes?: number;
+  /** In English, whatever the page's language. */
+  description?: string;
 }
 
-export interface DatasetInfo {
-  id: string;
-  modified: Date;
-  files: DatasetFile[];
-  /** An SPDX id or a URL. */
-  license?: string;
-  attribution: { name: string; url: string }[];
+export interface PackageLink {
+  name: string;
+  url: string;
 }
 
-function parseFile(raw: unknown, base: string): DatasetFile | null {
-  if (!isObject(raw)) {
-    return null;
+export interface Generator {
+  name: string;
+  version?: string;
+  url?: string;
+}
+
+export interface PackageInfo {
+  created?: Date;
+  files: PackageFile[];
+  licenses: { label: string; url?: string }[];
+  sources: PackageLink[];
+  /** The page or schema that explains the files. */
+  documentation?: string;
+  generators: Generator[];
+}
+
+const objects = (value: unknown): Record<string, unknown>[] =>
+  Array.isArray(value) ? (value as unknown[]).filter(isObject) : [];
+
+/**
+ * A resource path as an address: an http(s) URL, or a path beside or below the
+ * descriptor, as the standard requires.
+ */
+function resolvePath(path: string, base: string): string | undefined {
+  if (httpUrl(path)) {
+    return path;
   }
-  const path = text(raw.path);
-  const type = text(raw.type);
-  const bytes = count(raw.bytes);
-  if (!path || !type || bytes === undefined) {
-    return null;
+  if (/^[/~]|^[a-z][a-z0-9+.-]*:|\\/i.test(path)) {
+    return undefined;
   }
-  let url: URL;
-  try {
-    url = new URL(path, base);
-  } catch {
-    return null;
-  }
-  // Paths are relative to the descriptor, so they never leave its host.
-  if (url.origin !== new URL(base).origin) {
-    return null;
-  }
-  return { path, url: url.href, type, bytes };
+  return path.split('/').includes('..') ? undefined : new URL(path, base).href;
 }
 
 /**
- * The datasets a descriptor published at `url` describes, by id. Throws when
- * the document is not a version 1 descriptor.
+ * The package a document published at `url` describes. Throws when it is not
+ * the Data Package named `name`.
  */
 export function parseDescriptor(
   doc: unknown,
-  url: string
-): Map<string, DatasetInfo> {
-  if (!isObject(doc) || doc.version !== 1 || !Array.isArray(doc.datasets)) {
-    throw new Error(`${url}: not a version 1 dataset descriptor`);
+  url: string,
+  name: string
+): PackageInfo {
+  if (!isObject(doc) || !Array.isArray(doc.resources) || doc.name !== name) {
+    throw new Error(`${url}: not the Data Package ${name}`);
   }
-  const out = new Map<string, DatasetInfo>();
-  for (const raw of doc.datasets as unknown[]) {
-    if (!isObject(raw)) {
-      continue;
-    }
-    const id = text(raw.id);
-    const modified = new Date(text(raw.modified) ?? NaN);
-    if (
-      !id ||
-      Number.isNaN(modified.getTime()) ||
-      !Array.isArray(raw.files) ||
-      !httpUrl(raw.source)
-    ) {
-      console.warn(`[data] ${url}: malformed dataset left out`, raw.id);
-      continue;
-    }
-    const attribution = Array.isArray(raw.attribution) ? raw.attribution : [];
-    out.set(id, {
-      id,
-      modified,
-      files: raw.files
-        .map((file) => parseFile(file, url))
-        .filter((file) => file !== null),
-      license: text(raw.license),
-      attribution: attribution.filter(isObject).flatMap((credit) => {
-        const name = text(credit.name);
-        const link = httpUrl(credit.url);
-        return name && link ? [{ name, url: link }] : [];
-      }),
-    });
-  }
-  return out;
+  const created = new Date(text(doc.created) ?? NaN);
+  const extra = object(doc.gtfs_zone);
+  return {
+    created: Number.isNaN(created.getTime()) ? undefined : created,
+    files: objects(doc.resources).flatMap((raw) => {
+      const path = text(raw.path);
+      const target = path && resolvePath(path, url);
+      return target
+        ? [
+            {
+              path,
+              url: target,
+              type: text(raw.mediatype) ?? text(raw.format),
+              bytes: count(raw.bytes),
+              description: text(raw.description),
+            },
+          ]
+        : [];
+    }),
+    licenses: objects(doc.licenses).flatMap((raw) => {
+      const link = httpUrl(raw.path);
+      const label = text(raw.title) ?? text(raw.name) ?? link;
+      return label ? [{ label, url: link }] : [];
+    }),
+    sources: objects(doc.sources).flatMap((raw) => {
+      const title = text(raw.title);
+      const link = httpUrl(raw.path);
+      return title && link ? [{ name: title, url: link }] : [];
+    }),
+    documentation: httpUrl(extra.documentation),
+    generators: objects(extra.generators).flatMap((raw) => {
+      const generator = text(raw.name);
+      return generator
+        ? [
+            {
+              name: generator,
+              version: text(raw.version),
+              url: httpUrl(raw.url),
+            },
+          ]
+        : [];
+    }),
+  };
 }

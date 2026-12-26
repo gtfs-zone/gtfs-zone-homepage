@@ -1,9 +1,9 @@
 // The datasets listed at /data/, one entry per dataset id. Titles and prose
 // are in the catalogs (dataPages.datasets.<id>); sizes and dates come from
-// each producer's dataset.json in the browser (src/data/descriptor.ts).
+// each producer's datapackage.json in the browser (src/data/descriptor.ts).
 //
 // A new dataset is one entry here, one in every catalog, and a producer that
-// publishes a dataset.json. Ids are permanent: they are page addresses.
+// publishes a datapackage.json. Ids are permanent: they are page addresses.
 
 import { ARCHIVE_URL, SNAPSHOTS_URL } from '../data/sources';
 import { CATALOG_URL, type ToolId } from './tools';
@@ -23,7 +23,7 @@ interface Credit {
 }
 
 interface DatasetEntry {
-  /** The producer's dataset.json; one may describe several datasets. */
+  /** The producer's datapackage.json. */
   descriptor: string;
   /** The main files, linked in the static page. */
   files: string[];
@@ -64,7 +64,7 @@ const CATALOGS: Credit[] = [
 
 export const DATASETS: Record<DatasetId, DatasetEntry> = {
   'feed-catalog': {
-    descriptor: `${DATA}/dataset.json`,
+    descriptor: `${DATA}/datapackage.json`,
     files: [CATALOG_URL, `${DATA}/search.json`, `${DATA}/manifest.json`],
     versions: SNAPSHOTS_URL,
     tools: ['edit', 'viz-rt', 'sites', 'crimes'],
@@ -82,7 +82,7 @@ const swiss = feeds.filter((feed) => feed.country_code === 'CH');
 console.log(swiss.map((feed) => [feed.name, feed.urls.scheduled]));`,
   },
   timetables: {
-    descriptor: `${GLOBE}/dataset.json`,
+    descriptor: `${GLOBE}/_data/timetables/datapackage.json`,
     files: [`${GLOBE}/slugs.json`, `${GLOBE}/_data/v1/sun-tran/index.json`],
     tools: ['sites'],
     credits: CATALOGS,
@@ -94,7 +94,7 @@ const name = Object.keys(files).find((path) => path.startsWith('routes/'));
 console.log(await (await fetch(\`\${base}/\${name}\`)).json());`,
   },
   'route-lines': {
-    descriptor: `${GLOBE}/dataset.json`,
+    descriptor: `${GLOBE}/_data/route-lines/datapackage.json`,
     files: [
       `${GLOBE}/_data/v1/globe.json`,
       `${GLOBE}/_lines/sun-tran.geojsonl.gz`,
@@ -109,7 +109,7 @@ const lines = text.trim().split('\\n').map((line) => JSON.parse(line));
 console.log(lines.length, lines[0].properties);`,
   },
   'rt-archive': {
-    descriptor: `${ARCHIVE}/dataset.json`,
+    descriptor: `${ARCHIVE}/datapackage.json`,
     files: [ARCHIVE_URL],
     versions: ARCHIVE_URL,
     tools: ['accuracy-rt'],
@@ -122,7 +122,7 @@ const tides = await (await fetch(\`\${base}/datapackage.json\`)).json();
 console.log(tides.resources.map((table) => \`\${base}/\${table.path}\`));`,
   },
   'feed-crimes': {
-    descriptor: `${CRIMES}/dataset.json`,
+    descriptor: `${CRIMES}/datapackage.json`,
     files: [`${CRIMES}/crimes.json`],
     tools: ['crimes'],
     credits: CATALOGS,

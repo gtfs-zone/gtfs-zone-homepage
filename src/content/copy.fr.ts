@@ -92,8 +92,8 @@ export const copy: Copy = {
     datasetsHeading: 'Jeux de données',
     listAsJson: 'Cette liste en JSON :',
     selfDescribed:
-      'Chaque jeu de données se décrit lui-même dans un fichier dataset.json.',
-    formatLink: 'Le format dataset.json',
+      'Chaque jeu de données est décrit par un fichier datapackage.json, au format standard Data Package.',
+    formatLink: 'Comment les jeux de données sont décrits',
     open: 'Fichiers et détails',
     breadcrumb: 'Fil d’Ariane',
     whatHeading: 'Contenu',
@@ -114,9 +114,9 @@ export const copy: Copy = {
     howHeading: 'Méthode',
     freshHeading: 'Actualisation',
     filesHeading: 'Fichiers',
-    descriptorHeading: 'Cette page en JSON',
+    descriptorHeading: 'Description au format Data Package',
     descriptorBody:
-      'La date de mise à jour et la liste des fichiers proviennent de ce fichier :',
+      'La date de mise à jour, la liste des fichiers et les versions du code proviennent de ce fichier :',
     useHeading: 'Utilisation',
     exampleHeading: 'Exemple en JavaScript',
     creditHeading: 'Attribution et conditions',
@@ -187,64 +187,42 @@ export const copy: Copy = {
       },
     },
     format: {
-      title: 'Le format dataset.json',
+      title: 'Comment les jeux de données sont décrits',
       intro:
-        'Chaque jeu de données de gtfs.zone se décrit dans un fichier nommé dataset.json, publié à côté des données. Il indique où se trouvent les fichiers, quand ils ont changé et quel code les produit. Cette page décrit le format en entier, en version 1.',
+        'Chaque jeu de données de gtfs.zone est décrit par un fichier nommé datapackage.json. Ces fichiers suivent le standard Data Package, version 2 : tout outil qui lit les Data Packages peut donc les lire.',
       exampleHeading: 'Exemple',
       exampleBody: 'La description du temps réel enregistré :',
-      fieldsHeading: 'Champs',
-      fieldsBody:
-        'Un champ facultatif est omis quand sa valeur est inconnue ; il ne vaut jamais null. Ignorez les champs que vous ne connaissez pas : de nouveaux champs peuvent apparaître sans changement de version.',
-      schemaBody: 'Les mêmes règles sous forme de JSON Schema :',
-      groups: {
-        root: 'Le fichier',
-        dataset: 'Chaque jeu de données, dans datasets',
-        file: 'Chaque fichier, dans files',
-        credit: 'Chaque mention, dans attribution',
-      },
+      standardHeading: 'Le standard',
+      standardBody:
+        'Data Package est un standard ouvert, et non un format qui nous est propre. Son site explique tous les champs, en anglais :',
+      profile: 'Le profil, un JSON Schema',
+      usageBody:
+        'Sur gtfs.zone, created est la date de la dernière publication des données, en UTC. bytes et hash décrivent le fichier non compressé. Un champ est omis quand sa valeur est inconnue.',
+      extrasHeading: 'Champs supplémentaires',
+      extrasBody:
+        'Le standard ne prévoit pas de champ pour certaines informations. Elles sont toutes regroupées dans gtfs_zone, que les autres outils ignorent. Dans l’archive du temps réel, le paquet de chaque jour contient aussi un gtfs_zone, avec ses propres champs.',
       field: 'Champ',
       required: 'Obligatoire',
       yes: 'oui',
       no: 'non',
       meaning: 'Signification',
       fields: {
-        root: {
-          $schema:
-            'L’URL du JSON Schema. Toujours écrite, mais acceptez un fichier qui ne l’a pas.',
-          version: 'La version du format : 1.',
-          datasets: 'Les jeux de données publiés à côté de ce fichier.',
-        },
-        dataset: {
-          id: 'L’identifiant permanent, qui sert aussi d’adresse à la page : gtfs.zone/data/<id>/.',
-          modified: 'La date de la dernière publication des données, en UTC.',
-          files:
-            'Les quelques fichiers par lesquels commencer. Les jeux volumineux sont accessibles par index.',
-          source: 'Le dépôt du code qui produit les données.',
-          index: 'L’URL du fichier qui énumère tout le contenu.',
-          feed_url:
-            'L’URL d’un flux du jeu de données, avec {feedId} à la place de son identifiant.',
-          license:
-            'La licence du jeu de données : un identifiant SPDX ou une URL. Chaque flux garde ses propres conditions.',
-          attribution: 'Les sources à citer.',
-        },
-        file: {
-          path: 'Le chemin, relatif à dataset.json.',
-          type: 'Le type de média.',
-          bytes: 'La taille en octets du fichier non compressé.',
-          sha256: 'L’empreinte SHA-256 du fichier.',
-        },
-        credit: {
-          name: 'Le nom à citer.',
-          url: 'Son site web.',
-        },
+        index:
+          'L’URL du fichier qui énumère tout le contenu du jeu de données.',
+        feed_url:
+          'L’URL d’un flux du jeu de données, avec {feedId} à la place de son identifiant.',
+        documentation:
+          'L’URL de la page ou du schéma qui explique le contenu des fichiers.',
+        generators:
+          'Le code qui a produit les données : name, url du dépôt et, si elle a pu être lue, version. Le premier publie le jeu de données ; les autres sont les bibliothèques et les outils dont la version influe sur les données.',
       },
       findHeading: 'Trouver tous les jeux de données par programme',
       findBody:
-        'index.json donne la page et l’URL du dataset.json de chaque jeu de données. Un même dataset.json peut en décrire plusieurs : cherchez le vôtre par son id.',
+        'Ce site énumère tous les jeux de données dans son propre datapackage.json, sous forme de Data Catalog : chaque ressource est un jeu de données, et son path est l’URL du datapackage.json correspondant.',
       addHeading: 'Ajouter un jeu de données',
       steps: [
         'Publiez les données dans leur propre bucket, lisibles depuis n’importe quelle origine (Access-Control-Allow-Origin: *).',
-        'Placez dataset.json à côté, écrit en dernier à chaque publication : il ne mentionne ainsi jamais un fichier absent. Validez-le avec le JSON Schema.',
+        'Placez datapackage.json à côté, écrit en dernier à chaque publication : il ne mentionne ainsi jamais un fichier absent. Validez-le avec le profil officiel, dont le lien figure plus haut.',
         'Proposez une pull request sur le dépôt de ce site : une entrée dans src/content/datasets.ts et un texte en anglais, en français et en allemand. L’id est définitif.',
       ],
       repo: 'Le dépôt de ce site',
@@ -254,9 +232,13 @@ export const copy: Copy = {
       updatedLoading: 'Dernière mise à jour : chargement',
       updatedMissing: 'Dernière mise à jour : non disponible pour le moment',
       descriptorMissing:
-        'Il n’y a pas encore de fichier à cette adresse (404) : la taille des fichiers et la date de mise à jour manquent donc.',
+        'La description de ce jeu de données n’est pas encore disponible : il n’y a pas de fichier à cette adresse (404). La taille des fichiers, la date de mise à jour et les versions du code manqueront jusqu’à sa publication.',
       descriptorUnread:
-        'Cette page n’a pas pu lire ce fichier : la taille des fichiers et la date de mise à jour manquent donc.',
+        'Cette page n’a pas pu lire ce fichier : la taille des fichiers, la date de mise à jour et les versions du code manquent donc.',
+      documentation: 'Format de ces fichiers',
+      generators: 'Produit avec : {list}',
+      packagePending: 'pas encore disponible (404)',
+      packageUnread: 'non lisible depuis cette page',
       showJson: 'Afficher le contenu du fichier',
       file: 'Fichier',
       type: 'Type',
@@ -378,8 +360,8 @@ export const copy: Copy = {
         failed: 'non lisible depuis cette page',
       },
       sourcesFormat:
-        'Chacun fait partie d’un jeu de données qui se décrit dans un fichier dataset.json.',
-      formatLink: 'Le format dataset.json',
+        'Chacun fait partie d’un jeu de données décrit par un fichier datapackage.json.',
+      formatLink: 'Comment les jeux de données sont décrits',
     },
   },
   feeds: {

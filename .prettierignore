@@ -1,3 +1,5 @@
 dist/
 # Hand-wrapped copy; prettier would reflow every paragraph
 src/**/*.html
+# Verbatim copies
+tests/fixtures/

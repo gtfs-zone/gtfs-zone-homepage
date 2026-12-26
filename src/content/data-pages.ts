@@ -2,12 +2,11 @@
 // static links, and the config block the browser code reads.
 
 import { escapeHtml } from '../../node_modules/gtfs-zone-web-common/src/util/escape-html';
-import schema from '../../public/data/dataset.schema.json';
 import type { DataConfig } from '../data/config';
-import type { Copy } from './copy';
-import exampleDescriptor from './dataset-example.json';
+import { copy as english, type Copy } from './copy';
 import { DATASET_IDS, DATASETS, type DatasetId } from './datasets';
 import { links } from './links';
+import examplePackage from './package-example.json';
 import { toolCopy, toolUrl } from './tools';
 
 /** A locale's site path for a page such as `data/feed/`. */
@@ -23,78 +22,78 @@ const list = (items: string[]): string =>
 const codeBlock = (code: string): string =>
   `<pre class="mt-2 overflow-x-auto rounded-box border border-base-300 bg-base-200 p-4 text-sm" tabindex="0"><code>${escapeHtml(code)}</code></pre>`;
 
-export const INDEX_PATH = '/data/index.json';
-const SCHEMA_PATH = '/data/dataset.schema.json';
+export const CATALOG_PATH = '/data/datapackage.json';
 
-/** /data/index.json: every dataset and the address of its dataset.json. */
-export function datasetIndex(site: string): object {
+/** /data/datapackage.json: a Data Catalog, one resource per dataset. */
+export function datasetCatalog(site: string): object {
   return {
-    version: 1,
-    format: `${site}/data/format/`,
-    datasets: DATASET_IDS.map((id) => ({
-      id,
-      page: `${site}/data/${id}/`,
-      descriptor: DATASETS[id].descriptor,
+    $schema: links.dataPackageProfile,
+    profile: 'data-package-catalog',
+    name: 'gtfs-zone',
+    id: `${site}/data/`,
+    title: english.dataPages.title,
+    description: english.dataPages.description,
+    homepage: `${site}/data/`,
+    resources: DATASET_IDS.map((id) => ({
+      name: id,
+      path: DATASETS[id].descriptor,
+      profile: 'data-package',
+      title: english.dataPages.datasets[id].title,
+      format: 'json',
     })),
   };
 }
 
-const FIND_EXAMPLE = `const index = await (await fetch('https://gtfs.zone/data/index.json')).json();
-for (const { id, descriptor } of index.datasets) {
-  const res = await fetch(descriptor);
+const FIND_EXAMPLE = `const catalog = await fetch('https://gtfs.zone/data/datapackage.json');
+const { resources: datasets } = await catalog.json();
+for (const { name, path } of datasets) {
+  const res = await fetch(path);
   if (!res.ok) continue;
-  const { datasets } = await res.json();
-  const { modified, files } = datasets.find((dataset) => dataset.id === id);
-  console.log(id, modified, files.map(({ path }) => new URL(path, descriptor).href));
+  const { created, resources } = await res.json();
+  console.log(name, created, resources.map((file) => new URL(file.path, path).href));
 }`;
 
-/** The schema's objects the format page has a table for. */
-const FIELD_GROUPS = {
-  root: schema,
-  dataset: schema.$defs.dataset,
-  file: schema.$defs.file,
-  credit: schema.$defs.credit,
+/** The fields under `gtfs_zone`, and whether each is required. */
+const EXTRA_FIELDS = {
+  index: false,
+  feed_url: false,
+  documentation: false,
+  generators: true,
 };
 
-function fieldTables({ dataPages }: Copy): string {
-  const { groups, fields, field, required, meaning, yes, no } =
-    dataPages.format;
-  return (Object.keys(FIELD_GROUPS) as (keyof typeof FIELD_GROUPS)[])
-    .map((group) => {
-      const rows = Object.entries(fields[group]).map(
-        ([name, text]) => `<tr>
-          <th scope="row" class="px-2 align-top font-mono font-normal">${escapeHtml(name)}</th>
-          <td class="px-2 align-top">${escapeHtml(FIELD_GROUPS[group].required.includes(name) ? yes : no)}</td>
-          <td class="px-2 align-top">${escapeHtml(text)}</td>
+function extraFields({ dataPages }: Copy): string {
+  const { fields, field, required, meaning, yes, no } = dataPages.format;
+  const rows = (Object.keys(EXTRA_FIELDS) as (keyof typeof EXTRA_FIELDS)[]).map(
+    (name) => `<tr>
+          <th scope="row" class="px-2 align-top font-mono font-normal">${name}</th>
+          <td class="px-2 align-top">${escapeHtml(EXTRA_FIELDS[name] ? yes : no)}</td>
+          <td class="px-2 align-top">${escapeHtml(fields[name])}</td>
         </tr>`
-      );
-      return `<h3 class="mt-6 font-bold">${escapeHtml(groups[group])}</h3>
-      <table class="table table-sm mt-2">
+  );
+  return `<table class="table table-sm mt-2">
         <thead><tr><th scope="col" class="px-2">${escapeHtml(field)}</th><th scope="col" class="px-2">${escapeHtml(required)}</th><th scope="col" class="px-2">${escapeHtml(meaning)}</th></tr></thead>
         <tbody>${rows.join('')}</tbody>
       </table>`;
-    })
-    .join('');
 }
 
 /** The `@format-*` markers of src/pages/format.html. */
 export function formatMarkers(copy: Copy): Record<string, string> {
   return {
-    example: codeBlock(JSON.stringify(exampleDescriptor, null, 2)),
-    fields: fieldTables(copy),
+    example: codeBlock(JSON.stringify(examplePackage, null, 2)),
+    fields: extraFields(copy),
     find: codeBlock(FIND_EXAMPLE),
     steps: `<ol class="mt-2 list-decimal space-y-2 pl-6 wrap-anywhere">${copy.dataPages.format.steps.map((step) => `<li>${escapeHtml(step)}</li>`).join('')}</ol>`,
   };
 }
 
-/** Links to the two JSON files of this site, with their public URL as text. */
+/** The link to this site's own JSON file, with its public URL as text. */
 export function jsonLinks(
   site: string,
   withBase: (path: string) => string
 ): Record<string, string> {
-  const own = (path: string): string =>
-    `<a class="link link-primary wrap-anywhere" href="${escapeHtml(withBase(path))}">${escapeHtml(site + path)}</a>`;
-  return { index: own(INDEX_PATH), schema: own(SCHEMA_PATH) };
+  return {
+    catalog: `<a class="link link-primary wrap-anywhere" href="${escapeHtml(withBase(CATALOG_PATH))}">${escapeHtml(site + CATALOG_PATH)}</a>`,
+  };
 }
 
 export function datasetCards(copy: Copy, pathOf: PathOf): string {
@@ -105,6 +104,7 @@ export function datasetCards(copy: Copy, pathOf: PathOf): string {
         <h3 class="card-title">${escapeHtml(title)}</h3>
         <p>${escapeHtml(summary)}</p>
         <p class="min-h-5 grow-0 text-sm opacity-80" data-updated="${id}"></p>
+        <p class="grow-0 text-sm wrap-anywhere" data-card="${id}">${link(DATASETS[id].descriptor, 'datapackage.json')}</p>
         <div class="card-actions">
           <a class="btn btn-outline btn-sm" href="${escapeHtml(pathOf(`data/${id}/`))}">${escapeHtml(copy.dataPages.open)}<span class="sr-only">: ${escapeHtml(title)}</span></a>
         </div>

@@ -91,8 +91,8 @@ export const copy: Copy = {
     datasetsHeading: 'Datensätze',
     listAsJson: 'Diese Liste als JSON:',
     selfDescribed:
-      'Jeder Datensatz beschreibt sich selbst in einer Datei namens dataset.json.',
-    formatLink: 'Das Format dataset.json',
+      'Jeder Datensatz wird in einer Datei namens datapackage.json beschrieben, nach dem Standard Data Package.',
+    formatLink: 'Wie die Datensätze beschrieben sind',
     open: 'Dateien und Details',
     breadcrumb: 'Navigationspfad',
     whatHeading: 'Inhalt',
@@ -113,9 +113,9 @@ export const copy: Copy = {
     howHeading: 'Entstehung',
     freshHeading: 'Aktualität',
     filesHeading: 'Dateien',
-    descriptorHeading: 'Diese Seite als JSON',
+    descriptorHeading: 'Beschreibung als Data Package',
     descriptorBody:
-      'Aktualisierungsdatum und Dateiliste stammen aus dieser Datei:',
+      'Aktualisierungsdatum, Dateiliste und Versionen des Codes stammen aus dieser Datei:',
     useHeading: 'Verwendung',
     exampleHeading: 'Beispiel in JavaScript',
     creditHeading: 'Quellenangaben und Nutzungsbedingungen',
@@ -186,64 +186,42 @@ export const copy: Copy = {
       },
     },
     format: {
-      title: 'Das Format dataset.json',
+      title: 'Wie die Datensätze beschrieben sind',
       intro:
-        'Jeder Datensatz von gtfs.zone beschreibt sich in einer Datei namens dataset.json, die neben den Daten liegt. Sie sagt, wo die Dateien liegen, wann sie sich geändert haben und welcher Code sie erzeugt. Diese Seite beschreibt das ganze Format in Version 1.',
+        'Jeder Datensatz von gtfs.zone wird in einer Datei namens datapackage.json beschrieben. Die Dateien folgen dem Standard Data Package, Version 2; jedes Werkzeug, das Data Packages liest, kann sie also lesen.',
       exampleHeading: 'Beispiel',
       exampleBody: 'Die Beschreibung der aufgezeichneten Echtzeitdaten:',
-      fieldsHeading: 'Felder',
-      fieldsBody:
-        'Ein optionales Feld fehlt, wenn sein Wert unbekannt ist; es ist nie null. Ignorieren Sie Felder, die Sie nicht kennen: Neue Felder können ohne neue Version hinzukommen.',
-      schemaBody: 'Dieselben Regeln als JSON Schema:',
-      groups: {
-        root: 'Die Datei',
-        dataset: 'Jeder Datensatz in datasets',
-        file: 'Jede Datei in files',
-        credit: 'Jede Quellenangabe in attribution',
-      },
+      standardHeading: 'Der Standard',
+      standardBody:
+        'Data Package ist ein offener Standard und kein eigenes Format von uns. Seine Website erklärt alle Felder auf Englisch:',
+      profile: 'Das Profil, ein JSON Schema',
+      usageBody:
+        'Bei gtfs.zone gibt created an, wann die Daten zuletzt veröffentlicht wurden, in UTC. bytes und hash beziehen sich auf die unkomprimierte Datei. Ein Feld fehlt, wenn sein Wert unbekannt ist.',
+      extrasHeading: 'Zusätzliche Felder',
+      extrasBody:
+        'Für einige Angaben sieht der Standard kein Feld vor. Sie stehen alle in gtfs_zone; andere Werkzeuge ignorieren sie. Im Echtzeitarchiv hat auch das Paket jedes Tages ein gtfs_zone, mit eigenen Feldern.',
       field: 'Feld',
       required: 'Pflicht',
       yes: 'ja',
       no: 'nein',
       meaning: 'Bedeutung',
       fields: {
-        root: {
-          $schema:
-            'Die URL des JSON Schema. Wird immer geschrieben; akzeptieren Sie aber auch eine Datei ohne sie.',
-          version: 'Die Version des Formats: 1.',
-          datasets: 'Die Datensätze, die neben dieser Datei liegen.',
-        },
-        dataset: {
-          id: 'Die dauerhafte ID, zugleich die Adresse der Seite: gtfs.zone/data/<id>/.',
-          modified: 'Wann die Daten zuletzt veröffentlicht wurden, in UTC.',
-          files:
-            'Die wenigen Dateien für den Einstieg. Große Bestände sind über index erreichbar.',
-          source: 'Das Repository des Codes, der die Daten erzeugt.',
-          index: 'Die URL der Datei, die den gesamten Inhalt auflistet.',
-          feed_url:
-            'Die URL eines Feeds im Datensatz, mit {feedId} anstelle seiner ID.',
-          license:
-            'Die Lizenz des Datensatzes: eine SPDX-ID oder eine URL. Für jeden Feed gelten weiterhin seine eigenen Bedingungen.',
-          attribution: 'Die zu nennenden Quellen.',
-        },
-        file: {
-          path: 'Der Pfad, relativ zu dataset.json.',
-          type: 'Der Medientyp.',
-          bytes: 'Die Größe der unkomprimierten Datei in Bytes.',
-          sha256: 'Der SHA-256-Hash der Datei.',
-        },
-        credit: {
-          name: 'Der zu nennende Name.',
-          url: 'Die zugehörige Website.',
-        },
+        index:
+          'Die URL der Datei, die den gesamten Inhalt des Datensatzes auflistet.',
+        feed_url:
+          'Die URL eines Feeds im Datensatz, mit {feedId} anstelle seiner ID.',
+        documentation:
+          'Die URL der Seite oder des Schemas, das den Inhalt der Dateien erklärt.',
+        generators:
+          'Der Code, der die Daten erzeugt hat: name, url des Repositorys und, sofern sie lesbar war, version. Der erste veröffentlicht den Datensatz; die übrigen sind Bibliotheken und Werkzeuge, deren Version die Daten beeinflusst.',
       },
       findHeading: 'Alle Datensätze per Code finden',
       findBody:
-        'index.json nennt zu jedem Datensatz die Seite und die URL seiner dataset.json. Eine dataset.json kann mehrere Datensätze beschreiben; suchen Sie Ihren anhand der id.',
+        'Diese Website listet alle Datensätze in einer eigenen datapackage.json auf, als Data Catalog: Jede Ressource ist ein Datensatz, und ihr path ist die URL der zugehörigen datapackage.json.',
       addHeading: 'Einen Datensatz hinzufügen',
       steps: [
         'Veröffentlichen Sie die Daten in einem eigenen Bucket, lesbar von jedem Ursprung (Access-Control-Allow-Origin: *).',
-        'Legen Sie dataset.json daneben und schreiben Sie sie bei jeder Veröffentlichung zuletzt; so nennt sie nie eine Datei, die noch fehlt. Prüfen Sie sie mit dem JSON Schema.',
+        'Legen Sie datapackage.json daneben und schreiben Sie sie bei jeder Veröffentlichung zuletzt; so nennt sie nie eine Datei, die noch fehlt. Prüfen Sie sie mit dem offiziellen Profil, das oben verlinkt ist.',
         'Öffnen Sie einen Pull Request im Repository dieser Website: ein Eintrag in src/content/datasets.ts und Texte auf Englisch, Französisch und Deutsch. Die id ist endgültig.',
       ],
       repo: 'Das Repository dieser Website',
@@ -253,9 +231,13 @@ export const copy: Copy = {
       updatedLoading: 'Zuletzt aktualisiert: wird geladen',
       updatedMissing: 'Zuletzt aktualisiert: derzeit nicht verfügbar',
       descriptorMissing:
-        'Unter dieser Adresse gibt es noch keine Datei (404); Dateigrößen und Aktualisierungsdatum fehlen deshalb.',
+        'Die Beschreibung dieses Datensatzes ist noch nicht verfügbar: Unter dieser Adresse gibt es keine Datei (404). Dateigrößen, Aktualisierungsdatum und Versionen des Codes fehlen, bis sie veröffentlicht ist.',
       descriptorUnread:
-        'Diese Seite konnte die Datei nicht lesen; Dateigrößen und Aktualisierungsdatum fehlen deshalb.',
+        'Diese Seite konnte die Datei nicht lesen; Dateigrößen, Aktualisierungsdatum und Versionen des Codes fehlen deshalb.',
+      documentation: 'Format dieser Dateien',
+      generators: 'Erstellt mit: {list}',
+      packagePending: 'noch nicht verfügbar (404)',
+      packageUnread: 'von dieser Seite aus nicht lesbar',
       showJson: 'Inhalt der Datei anzeigen',
       file: 'Datei',
       type: 'Typ',
@@ -375,8 +357,8 @@ export const copy: Copy = {
         failed: 'von dieser Seite aus nicht lesbar',
       },
       sourcesFormat:
-        'Jede gehört zu einem Datensatz, der sich in einer dataset.json beschreibt.',
-      formatLink: 'Das Format dataset.json',
+        'Jede gehört zu einem Datensatz, der in einer datapackage.json beschrieben ist.',
+      formatLink: 'Wie die Datensätze beschrieben sind',
     },
   },
   feeds: {
