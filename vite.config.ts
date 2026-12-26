@@ -7,10 +7,10 @@ import type { Copy } from './src/content/copy';
 import {
   dataConfig,
   datasetCards,
-  datasetIndex,
+  datasetCatalog,
   datasetMarkers,
   formatMarkers,
-  INDEX_PATH,
+  CATALOG_PATH,
   jsonLinks,
 } from './src/content/data-pages';
 import { DATASET_IDS, type DatasetId } from './src/content/datasets';
@@ -433,7 +433,7 @@ function alternates(locale: Locale, page: Page): string {
   return [
     ...(page.path === 'data/'
       ? [
-          `<link rel="alternate" type="application/json" href="${SITE}${INDEX_PATH}" />`,
+          `<link rel="alternate" type="application/json" href="${SITE}${CATALOG_PATH}" />`,
         ]
       : []),
     ...LOCALES.map(
@@ -496,7 +496,7 @@ function buildPage(): Plugin {
   const entries = new Set(
     paths.map((path) => resolve(root, `.${path}index.html`))
   );
-  const indexJson = `${JSON.stringify(datasetIndex(SITE), null, 2)}\n`;
+  const catalogJson = `${JSON.stringify(datasetCatalog(SITE), null, 2)}\n`;
   const template = (): string =>
     readFileSync(resolve(root, 'index.html'), 'utf-8');
 
@@ -519,8 +519,8 @@ function buildPage(): Plugin {
       });
       this.emitFile({
         type: 'asset',
-        fileName: INDEX_PATH.slice(1),
-        source: indexJson,
+        fileName: CATALOG_PATH.slice(1),
+        source: catalogJson,
       });
     },
     resolveId(id) {
@@ -533,8 +533,8 @@ function buildPage(): Plugin {
       // Dev: serve index.html under each page's path.
       server.middlewares.use(async (req, res, next) => {
         const [path] = (req.url ?? '').split(/[?#]/);
-        if (path === INDEX_PATH) {
-          res.setHeader('Content-Type', 'application/json').end(indexJson);
+        if (path === CATALOG_PATH) {
+          res.setHeader('Content-Type', 'application/json').end(catalogJson);
           return;
         }
         if (paths.includes(`${path}/`)) {

@@ -68,12 +68,12 @@ paint. Each card carries both themes' shots; CSS shows the active one.
 |---|---|
 | `/data/` | the datasets, and a feed search |
 | `/data/<id>/` | one dataset: `src/content/datasets.ts` plus its prose in the catalogs |
-| `/data/format/` | the `dataset.json` format, with `public/data/dataset.schema.json` |
-| `/data/index.json` | the list as JSON: each dataset's page and `dataset.json` |
+| `/data/format/` | how datasets are described: the Data Package standard and our `gtfs_zone` fields |
+| `/data/datapackage.json` | the list as a [Data Catalog](https://datapackage.org/recipes/data-catalog/): each dataset's `datapackage.json` |
 | `/data/feed/?id=<feedId>` | one feed, by its catalog id, joined in the browser |
 
 They store no data. Prose and links are static HTML; update dates and file
-lists come from each producer's `dataset.json`, and the feed page reads
+lists come from each producer's `datapackage.json`, and the feed page reads
 `feeds.json`, `slugs.json`, rt-archive's `index.json` and `crimes.json`
 (`src/data/sources.ts`). A source that is missing, malformed or slow costs only
 its own part of the page. Every page links to the JSON it is built from.
@@ -85,9 +85,10 @@ that only the current version is published. A click saves the file under a name
 with its feed and date (`src/data/save.ts`), because browsers ignore `download`
 on a link to another host.
 
-The schema is the one definition of the format: the tests hold the example, the
-field tables in every language, `index.json` and the parser to it.
-`public/_headers` lets any origin read both JSON files.
+The descriptors are [Data Packages](https://datapackage.org/standard/data-package/),
+version 2. The tests check the example and `/data/datapackage.json` against the
+official profile, vendored in `tests/fixtures/`. `public/_headers` lets any
+origin read `/data/datapackage.json`.
 
 ## Languages
 

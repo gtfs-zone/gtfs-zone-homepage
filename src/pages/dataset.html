@@ -1,5 +1,5 @@
-<!-- /data/<id>/: one dataset. src/data/dataset.ts adds the update date and the
-     file list from the dataset's descriptor, src/data/browse.ts its versions. -->
+<!-- /data/<id>/: one dataset. src/data/dataset.ts adds the update date,
+     the files and the generators from the dataset's descriptor, src/data/browse.ts its versions. -->
 <main id="top">
   <div class="mx-auto max-w-6xl px-4 py-12">
     <nav class="breadcrumbs text-sm" aria-label="{{dataPages.breadcrumb}}">
@@ -29,14 +29,15 @@
       <!-- @dataset-older -->
       <section>
         <h2 class="text-2xl font-bold tracking-tight">{{dataPages.filesHeading}}</h2>
-        <div data-files="{{dataset:id}}">
+        <div data-files>
           <!-- @dataset-files -->
         </div>
+        <p class="mt-4 font-medium" data-documentation></p>
       </section>
       <section>
         <h2 class="text-2xl font-bold tracking-tight">{{dataPages.descriptorHeading}}</h2>
         <p class="mt-2">{{dataPages.descriptorBody}}</p>
-        <div data-descriptor="{{dataset:id}}">
+        <div data-descriptor>
           <!-- @dataset-descriptor -->
         </div>
         <p class="mt-4"><a class="link link-primary" href="{{path:format}}">{{dataPages.formatLink}}</a></p>
@@ -51,14 +52,17 @@
       <section>
         <h2 class="text-2xl font-bold tracking-tight">{{dataPages.creditHeading}}</h2>
         <p class="mt-2">{{dataset:credit}}</p>
-        <div data-credits="{{dataset:id}}">
+        <div data-credits>
           <!-- @dataset-credits -->
         </div>
+        <div data-licenses></div>
         <p class="mt-4">{{dataPages.terms}}</p>
       </section>
       <section>
         <h2 class="text-2xl font-bold tracking-tight">{{dataPages.sourceHeading}}</h2>
-        <!-- @dataset-source -->
+        <div data-generators>
+          <!-- @dataset-source -->
+        </div>
       </section>
     </div>
   </div>

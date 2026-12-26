@@ -104,11 +104,11 @@ export const copy = {
     searchLabel: 'Feed name, operator, place or feed id',
     noscript: 'Looking up a feed needs JavaScript.',
     datasetsHeading: 'Datasets',
-    // Followed by the link to index.json.
+    // Followed by the link to /data/datapackage.json.
     listAsJson: 'This list as JSON:',
     selfDescribed:
-      'Each dataset describes itself in a file named dataset.json.',
-    formatLink: 'The dataset.json format',
+      'Each dataset is described by a file named datapackage.json, in the Data Package standard.',
+    formatLink: 'How the datasets are described',
     // Link on a dataset card, followed off-screen by the dataset's title.
     open: 'Files and details',
     breadcrumb: 'Breadcrumb',
@@ -133,9 +133,10 @@ export const copy = {
     howHeading: 'How it is made',
     freshHeading: 'How fresh it is',
     filesHeading: 'Files',
-    descriptorHeading: 'This page as JSON',
-    // Followed by the link to the dataset's dataset.json.
-    descriptorBody: 'The update date and the file list come from this file:',
+    descriptorHeading: 'Description as a Data Package',
+    // Followed by the link to the dataset's datapackage.json.
+    descriptorBody:
+      'The update date, the file list and the versions of the code come from this file:',
     useHeading: 'How to use it',
     exampleHeading: 'Example in JavaScript',
     creditHeading: 'Attribution and terms',
@@ -205,67 +206,44 @@ export const copy = {
         credit: 'The feeds were found through these catalogs:',
       },
     },
-    // /data/format/. `fields` has one entry per property in
-    // public/data/dataset.schema.json, which says which are required.
+    // /data/format/. `fields` are the extra fields under gtfs_zone; data-pages.ts
+    // says which are required.
     format: {
-      title: 'The dataset.json format',
+      title: 'How the datasets are described',
       intro:
-        'Each dataset on gtfs.zone describes itself in a file named dataset.json, published next to the data. It says where the files are, when they changed and which code makes them. This page is the whole format, version 1.',
+        'Each dataset on gtfs.zone is described by a file named datapackage.json. The files are standard Data Packages, version 2, so any tool that reads Data Packages can read them.',
       exampleHeading: 'Example',
       exampleBody: 'The description of the recorded realtime dataset:',
-      fieldsHeading: 'Fields',
-      fieldsBody:
-        'An optional field is left out when its value is unknown; it is never null. Ignore fields you do not know: new ones can appear without a new version.',
-      schemaBody: 'The same rules as a JSON Schema:',
-      groups: {
-        root: 'The file',
-        dataset: 'Each dataset, in datasets',
-        file: 'Each file, in files',
-        credit: 'Each credit, in attribution',
-      },
+      standardHeading: 'The standard',
+      standardBody:
+        'Data Package is an open standard, not a format of ours. Its site explains every field:',
+      profile: 'The profile, a JSON Schema',
+      usageBody:
+        'On gtfs.zone, created is the time the data was last published, in UTC. bytes and hash describe the uncompressed file. A field is left out when its value is unknown.',
+      extrasHeading: 'Extra fields',
+      extrasBody:
+        'A few things have no field in the standard. They are all in gtfs_zone, and other tools ignore them. The package of each recorded day in the realtime archive also has a gtfs_zone, with fields of its own.',
       field: 'Field',
       required: 'Required',
       yes: 'yes',
       no: 'no',
       meaning: 'Meaning',
       fields: {
-        root: {
-          $schema:
-            'The URL of the JSON Schema. Always written, but accept a file without it.',
-          version: 'The version of the format: 1.',
-          datasets: 'The datasets published next to this file.',
-        },
-        dataset: {
-          id: 'The permanent id, also the address of the page: gtfs.zone/data/<id>/.',
-          modified: 'When the data was last published, in UTC.',
-          files:
-            'The few files to start from. Large sets are reached through index.',
-          source: 'The repository of the code that makes the data.',
-          index: 'The URL of the file that lists everything in the dataset.',
-          feed_url:
-            'The URL of one feed in the dataset, with {feedId} in place of its id.',
-          license:
-            'The license of the dataset: an SPDX id or a URL. Each feed keeps its own terms.',
-          attribution: 'Whom to credit.',
-        },
-        file: {
-          path: 'The path, relative to dataset.json.',
-          type: 'The media type.',
-          bytes: 'The size of the uncompressed file in bytes.',
-          sha256: 'The SHA-256 hash of the file.',
-        },
-        credit: {
-          name: 'The name to credit.',
-          url: 'Its website.',
-        },
+        index: 'The URL of the file that lists everything in the dataset.',
+        feed_url:
+          'The URL of one feed in the dataset, with {feedId} in place of its id.',
+        documentation:
+          'The URL of the page or schema that explains what is in the files.',
+        generators:
+          'The code that made the data: name, url of the repository and, when it could be read, version. The first one publishes the dataset; the others are the libraries and tools whose version changes the data.',
       },
       findHeading: 'Find every dataset from code',
       findBody:
-        'index.json gives the page and the dataset.json URL of each dataset. One dataset.json can describe several datasets, so look yours up by id.',
+        'This site lists every dataset in a datapackage.json of its own, as a Data Catalog: each resource is one dataset, and its path is the URL of the dataset’s datapackage.json.',
       addHeading: 'Add a dataset',
       steps: [
         'Publish the data in a bucket of its own, readable from any origin (Access-Control-Allow-Origin: *).',
-        'Put dataset.json next to it, written last in each publish run, so it never names a file that is not there yet. Check it against the JSON Schema.',
+        'Put datapackage.json next to it, written last in each publish run, so it never names a file that is not there yet. Check it against the official profile, linked above.',
         'Open a pull request on this site’s repository: one entry in src/content/datasets.ts, and its text in English, French and German. The id is permanent.',
       ],
       repo: 'This site’s repository',
@@ -275,9 +253,14 @@ export const copy = {
       updatedLoading: 'Last updated: loading',
       updatedMissing: 'Last updated: not available right now',
       descriptorMissing:
-        'There is no file at this address yet (404), so file sizes and the update date are missing.',
+        'The description of this dataset is not available yet: there is no file at this address (404). File sizes, the update date and the versions of the code are missing until it is published.',
       descriptorUnread:
-        'This page could not read this file, so file sizes and the update date are missing.',
+        'This page could not read this file, so file sizes, the update date and the versions of the code are missing.',
+      documentation: 'Format of these files',
+      // {list} is the repositories with their versions, or empty before a list.
+      generators: 'Made with: {list}',
+      packagePending: 'not available yet (404)',
+      packageUnread: 'not readable from this page',
       showJson: 'Show the file',
       file: 'File',
       type: 'Type',
@@ -396,8 +379,8 @@ export const copy = {
         failed: 'not readable from this page',
       },
       sourcesFormat:
-        'Each belongs to a dataset that describes itself in a dataset.json.',
-      formatLink: 'The dataset.json format',
+        'Each belongs to a dataset described by a datapackage.json.',
+      formatLink: 'How the datasets are described',
     },
   },
   // Off-screen suffix on a feed link, so the same feed name in two cards

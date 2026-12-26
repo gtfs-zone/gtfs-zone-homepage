@@ -1,5 +1,5 @@
-<!-- /data/format/: the dataset.json format. Required fields come from
-     public/data/dataset.schema.json. -->
+<!-- /data/format/: how the datasets are described: the Data Package standard and
+     the extra fields under gtfs_zone. -->
 <main id="top">
   <div class="mx-auto max-w-6xl px-4 py-12">
     <nav class="breadcrumbs text-sm" aria-label="{{dataPages.breadcrumb}}">
@@ -13,20 +13,30 @@
 
     <div class="mt-8 grid max-w-3xl grid-cols-1 gap-8">
       <section>
+        <h2 class="text-2xl font-bold tracking-tight">{{dataPages.format.standardHeading}}</h2>
+        <p class="mt-2">{{dataPages.format.standardBody}}</p>
+        <ul class="mt-2 list-disc pl-6">
+          <li><a class="link link-primary" href="{{href:dataPackage}}" hreflang="en">Data Package</a></li>
+          <li><a class="link link-primary" href="{{href:dataResource}}" hreflang="en">Data Resource</a></li>
+          <li><a class="link link-primary" href="{{href:dataCatalog}}" hreflang="en">Data Catalog</a></li>
+          <li><a class="link link-primary" href="{{href:dataPackageProfile}}">{{dataPages.format.profile}}</a></li>
+        </ul>
+        <p class="mt-4">{{dataPages.format.usageBody}}</p>
+      </section>
+      <section>
         <h2 class="text-2xl font-bold tracking-tight">{{dataPages.format.exampleHeading}}</h2>
         <p class="mt-2">{{dataPages.format.exampleBody}}</p>
         <!-- @format-example -->
       </section>
       <section>
-        <h2 class="text-2xl font-bold tracking-tight">{{dataPages.format.fieldsHeading}}</h2>
-        <p class="mt-2">{{dataPages.format.fieldsBody}}</p>
-        <p class="mt-2">{{dataPages.format.schemaBody}} <!-- @json-schema --></p>
+        <h2 class="text-2xl font-bold tracking-tight">{{dataPages.format.extrasHeading}}</h2>
+        <p class="mt-2">{{dataPages.format.extrasBody}}</p>
         <!-- @format-fields -->
       </section>
       <section>
         <h2 class="text-2xl font-bold tracking-tight">{{dataPages.format.findHeading}}</h2>
         <p class="mt-2">{{dataPages.format.findBody}}</p>
-        <p class="mt-2"><!-- @json-index --></p>
+        <p class="mt-2"><!-- @json-catalog --></p>
         <!-- @format-find -->
       </section>
       <section>

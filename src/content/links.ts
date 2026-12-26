@@ -29,6 +29,11 @@ export const links = {
   realtimeReference: 'https://gtfs.org/documentation/realtime/reference/',
   tides: 'https://tides-transit.org',
 
+  dataPackage: 'https://datapackage.org/standard/data-package/',
+  dataResource: 'https://datapackage.org/standard/data-resource/',
+  dataCatalog: 'https://datapackage.org/recipes/data-catalog/',
+  dataPackageProfile: 'https://datapackage.org/profiles/2.0/datapackage.json',
+
   source: 'https://github.com/gtfs-zone',
   homepageRepo: 'https://github.com/gtfs-zone/gtfs-zone-homepage',
 

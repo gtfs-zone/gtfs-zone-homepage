@@ -1,6 +1,3 @@
 # Cloudflare static asset headers: any origin may read the public JSON.
-/data/index.json
-  Access-Control-Allow-Origin: *
-
-/data/dataset.schema.json
+/data/datapackage.json
   Access-Control-Allow-Origin: *
