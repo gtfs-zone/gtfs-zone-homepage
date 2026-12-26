@@ -2,17 +2,6 @@
 
 import { count, isObject, object, text } from './json';
 
-/**
- * TEMPORARY: the catalog id of each recorded feed, for an index.json without
- * `feedId`. Delete this and its one use once the published index has it.
- */
-const FEED_IDS: Record<string, string> = {
-  suntran: 'f-8c5d5cc66b',
-  hudsonlink: 'f-a235987d5e',
-  'columbia-county': 'f-b7eee33a45',
-  amtrak: 'f-b0bcbdad17',
-};
-
 export interface ArchiveDay {
   /** YYYY-MM-DD */
   date: string;
@@ -47,7 +36,7 @@ export function parseArchiveFeeds(doc: unknown): ArchiveFeed[] {
   }
   return Object.entries(doc.feeds).flatMap(([key, raw]) => {
     const entry = object(raw);
-    const feedId = text(entry.feedId) ?? FEED_IDS[key];
+    const feedId = text(entry.feedId);
     const days = Object.entries(object(entry.dates))
       .filter(([date]) => /^\d{4}-\d{2}-\d{2}$/.test(date))
       .map(([date, value]) => {
