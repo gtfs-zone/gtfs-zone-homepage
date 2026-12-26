@@ -1,3 +1,10 @@
+## v0.17.0 (2026-12-26)
+
+### Feat
+
+- publish the dataset.json format and link the JSON behind every data page
+- add data pages for the datasets and for each feed
+
 ## v0.16.0 (2026-12-24)
 
 ### Feat
