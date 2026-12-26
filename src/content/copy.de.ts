@@ -96,6 +96,20 @@ export const copy: Copy = {
     open: 'Dateien und Details',
     breadcrumb: 'Navigationspfad',
     whatHeading: 'Inhalt',
+    browse: {
+      'rt-archive': {
+        heading: 'Aufgezeichnete Tage',
+        body: 'Alle Feeds und Betriebstage, die neuesten zuerst. Öffnen Sie einen Tag, um seine Dateien herunterzuladen.',
+      },
+      'feed-catalog': {
+        heading: 'Tägliche Momentaufnahmen',
+        body: 'Jede Momentaufnahme ist die status.json eines Tages: wie jede URL im Katalog geantwortet hat. Der übrige Inhalt von feeds.json ist nicht enthalten; davon wird nur die aktuelle Version veröffentlicht. Sind die Antworten eines Tages dieselben wie in der vorherigen Momentaufnahme, gibt es für ihn keine. Nach 30 Tagen bleibt eine pro Woche erhalten, nach einem Jahr eine pro Monat.',
+      },
+    },
+    browseSource: 'Diese Liste als JSON:',
+    olderHeading: 'Ältere Versionen',
+    olderNone:
+      'Es gibt keine zum Herunterladen. Nur die aktuelle Version wird veröffentlicht, und jede Aktualisierung ersetzt sie.',
     howHeading: 'Entstehung',
     freshHeading: 'Aktualität',
     filesHeading: 'Dateien',
@@ -311,6 +325,31 @@ export const copy: Copy = {
       lineFile: 'Linienverläufe (GeoJSON, gzip)',
       archiveDays: 'Aufgezeichnete Tage: {count} ({from} bis {to})',
       archiveLatest: 'Die letzten {shown}, jeweils mit Link zum Datenpaket:',
+      browse: {
+        listFailed:
+          'Die Liste konnte nicht von {url} geladen werden. Laden Sie die Seite neu, um es erneut zu versuchen.',
+        date: 'Datum',
+        feed: 'Feed',
+        allFeeds: 'Alle Feeds',
+        noFeed:
+          'Es gibt keinen aufgezeichneten Feed namens {feed}; deshalb werden alle gezeigt.',
+        daysShown: 'Tage: {count}',
+        snapshotsShown: 'Momentaufnahmen: {count}',
+        files: 'Dateien',
+        rows: 'Zeilen: {count}',
+        gtfs: 'GTFS-Fahrplan dieses Tages',
+        packageFailed:
+          'Der GTFS-Fahrplan kann nicht verlinkt werden, weil {url} nicht gelesen werden konnte. Schließen und öffnen Sie diesen Tag, um es erneut zu versuchen.',
+        noGtfs: 'datapackage.json nennt keinen GTFS-Fahrplan für diesen Tag.',
+        variantsHeading: 'Nachberechnete Prognosen',
+        variantsBody:
+          'Was andere Prognosemethoden an diesem Tag gemeldet hätten, nachträglich aus der Aufzeichnung berechnet. Die Spalten sind die von stop_time_predictions.csv; die Größen gelten für die komprimierten Dateien.',
+        saving: 'Wird heruntergeladen',
+        saved: 'Heruntergeladen',
+        saveFailed:
+          'Nicht heruntergeladen: {host} hat die Datei nicht gesendet. Versuchen Sie es erneut oder öffnen Sie den Link in einem neuen Tab.',
+      },
+      archiveAll: 'Alle aufgezeichneten Tage zum Herunterladen',
       recordedTable: 'Aufgezeichnete Tage',
       day: 'Betriebstag',
       predictions: 'Prognosen',

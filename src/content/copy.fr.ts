@@ -97,6 +97,20 @@ export const copy: Copy = {
     open: 'Fichiers et détails',
     breadcrumb: 'Fil d’Ariane',
     whatHeading: 'Contenu',
+    browse: {
+      'rt-archive': {
+        heading: 'Jours enregistrés',
+        body: 'Tous les flux et tous les jours de service, du plus récent au plus ancien. Ouvrez un jour pour télécharger ses fichiers.',
+      },
+      'feed-catalog': {
+        heading: 'Instantanés quotidiens',
+        body: 'Chaque instantané est le fichier status.json d’un jour : la réponse de chaque URL du catalogue. Il ne contient pas le reste de feeds.json, dont seule la version actuelle est publiée. Un jour où les réponses sont identiques à celles de l’instantané précédent n’en a pas. Au bout de 30 jours, un seul instantané par semaine est conservé, puis un seul par mois au bout d’un an.',
+      },
+    },
+    browseSource: 'Cette liste en JSON :',
+    olderHeading: 'Versions antérieures',
+    olderNone:
+      'Il n’y en a aucune à télécharger. Seule la version actuelle est publiée, et chaque mise à jour la remplace.',
     howHeading: 'Méthode',
     freshHeading: 'Actualisation',
     filesHeading: 'Fichiers',
@@ -313,6 +327,32 @@ export const copy: Copy = {
       archiveDays: 'Jours enregistrés : {count} (du {from} au {to})',
       archiveLatest:
         'Les {shown} derniers, avec un lien vers leur paquet de données :',
+      browse: {
+        listFailed:
+          'La liste n’a pas pu être chargée depuis {url}. Rechargez la page pour réessayer.',
+        date: 'Date',
+        feed: 'Flux',
+        allFeeds: 'Tous les flux',
+        noFeed:
+          'Aucun flux enregistré ne s’appelle {feed} ; ils sont donc tous affichés.',
+        daysShown: 'Jours : {count}',
+        snapshotsShown: 'Instantanés : {count}',
+        files: 'Fichiers',
+        rows: 'Lignes : {count}',
+        gtfs: 'Horaires GTFS de ce jour',
+        packageFailed:
+          'Pas de lien vers les horaires GTFS : {url} n’a pas pu être lu. Fermez puis rouvrez ce jour pour réessayer.',
+        noGtfs:
+          'datapackage.json n’indique aucun fichier d’horaires GTFS pour ce jour.',
+        variantsHeading: 'Prévisions recalculées',
+        variantsBody:
+          'Ce que d’autres méthodes de prévision auraient annoncé ce jour-là, calculé après coup à partir de l’enregistrement. Les colonnes sont celles de stop_time_predictions.csv ; les tailles sont celles des fichiers compressés.',
+        saving: 'Téléchargement en cours',
+        saved: 'Téléchargé',
+        saveFailed:
+          'Échec du téléchargement : {host} n’a pas envoyé le fichier. Réessayez ou ouvrez le lien dans un nouvel onglet.',
+      },
+      archiveAll: 'Tous les jours enregistrés, à télécharger',
       recordedTable: 'Jours enregistrés',
       day: 'Jour de service',
       predictions: 'Prévisions',

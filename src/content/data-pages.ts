@@ -114,6 +114,36 @@ export function datasetCards(copy: Copy, pathOf: PathOf): string {
   return `<ul class="mt-4 grid gap-6 md:grid-cols-2">${cards.join('\n')}</ul>`;
 }
 
+/**
+ * The dataset's published versions, filled in by src/data/browse.ts, or that
+ * only the current one is.
+ */
+function versionMarkers(
+  id: DatasetId,
+  { dataPages }: Copy
+): { browse: string; older: string } {
+  const heading = (text: string, attributes = ''): string =>
+    `<h2${attributes} class="text-2xl font-bold tracking-tight">${escapeHtml(text)}</h2>`;
+  const { versions } = DATASETS[id];
+  if (!versions) {
+    return {
+      browse: '',
+      older: `<section>${heading(dataPages.olderHeading)}<p class="mt-2">${escapeHtml(dataPages.olderNone)}</p></section>`,
+    };
+  }
+  const { heading: title, body } =
+    dataPages.browse[id as keyof typeof dataPages.browse];
+  return {
+    browse: `<section class="mt-8 max-w-4xl">
+      ${heading(title, ' id="versions"')}
+      <p class="mt-2 max-w-3xl">${escapeHtml(body)}</p>
+      <div data-browse="${id}"></div>
+      <p class="mt-2 text-sm wrap-anywhere">${escapeHtml(dataPages.browseSource)} ${link(versions, versions)}</p>
+    </section>`,
+    older: '',
+  };
+}
+
 /** The `@dataset-*` markers of src/pages/dataset.html. */
 export function datasetMarkers(
   id: DatasetId,
@@ -121,6 +151,7 @@ export function datasetMarkers(
 ): Record<string, string> {
   const { descriptor, files, tools, credits, source, example } = DATASETS[id];
   return {
+    ...versionMarkers(id, copy),
     files: list(files.map((url) => link(url, url))),
     descriptor: `<p class="mt-2 wrap-anywhere">${link(descriptor, descriptor)}</p>`,
     tools: list(

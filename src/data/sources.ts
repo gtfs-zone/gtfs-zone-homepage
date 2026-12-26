@@ -2,8 +2,10 @@
 // time limit, and fails on its own: a rejected load is tried again on the
 // next call.
 
-export const FEEDS_URL = 'https://data.gtfs.zone/feeds.json';
-const SEARCH_URL = 'https://data.gtfs.zone/search.json';
+export const DATA_BASE = 'https://data.gtfs.zone';
+export const FEEDS_URL = `${DATA_BASE}/feeds.json`;
+const SEARCH_URL = `${DATA_BASE}/search.json`;
+export const SNAPSHOTS_URL = `${DATA_BASE}/snapshots/index.json`;
 export const SLUGS_URL = 'https://globe.gtfs.zone/slugs.json';
 export const ARCHIVE_BASE = 'https://rt-archive.gtfs.zone';
 export const ARCHIVE_URL = `${ARCHIVE_BASE}/index.json`;
@@ -48,5 +50,6 @@ export const loadFeeds = () => loadOnce(FEEDS_URL, LARGE_TIMEOUT_MS);
 export const loadSearch = () => loadOnce(SEARCH_URL, LARGE_TIMEOUT_MS);
 export const loadSlugs = () => loadOnce(SLUGS_URL, LARGE_TIMEOUT_MS);
 export const loadArchive = () => loadOnce(ARCHIVE_URL, SMALL_TIMEOUT_MS);
+export const loadSnapshots = () => loadOnce(SNAPSHOTS_URL, SMALL_TIMEOUT_MS);
 export const loadCrimes = () => loadOnce(CRIMES_URL, LARGE_TIMEOUT_MS);
 export const loadDescriptor = (url: string) => loadOnce(url, SMALL_TIMEOUT_MS);

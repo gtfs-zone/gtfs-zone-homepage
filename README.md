@@ -78,6 +78,13 @@ lists come from each producer's `dataset.json`, and the feed page reads
 (`src/data/sources.ts`). A source that is missing, malformed or slow costs only
 its own part of the page. Every page links to the JSON it is built from.
 
+A dataset with a `versions` index in `src/content/datasets.ts` lists its dated
+versions for download (`src/data/browse.ts`): rt-archive's recorded days, with
+the chosen feed in `?feed=`, and the feed catalog's snapshots. The others say
+that only the current version is published. A click saves the file under a name
+with its feed and date (`src/data/save.ts`), because browsers ignore `download`
+on a link to another host.
+
 The schema is the one definition of the format: the tests hold the example, the
 field tables in every language, `index.json` and the parser to it.
 `public/_headers` lets any origin read both JSON files.

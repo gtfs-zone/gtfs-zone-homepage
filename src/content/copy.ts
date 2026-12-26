@@ -113,6 +113,23 @@ export const copy = {
     open: 'Files and details',
     breadcrumb: 'Breadcrumb',
     whatHeading: 'What it is',
+    // On a dataset's page: the list of its published versions, which the
+    // browser fills in, or that there are none but the current one.
+    browse: {
+      'rt-archive': {
+        heading: 'Recorded days',
+        body: 'Every feed and service day, newest first. Open a day to download its files.',
+      },
+      'feed-catalog': {
+        heading: 'Daily snapshots',
+        body: 'Each snapshot is the status.json of one day: how every address in the catalog answered. It does not have the rest of feeds.json, which is published only in its current version. A day with the same answers as the snapshot before it has none. After 30 days one snapshot per week is kept, and after a year one per month.',
+      },
+    },
+    // Followed by the link to the file the list is made from.
+    browseSource: 'This list as JSON:',
+    olderHeading: 'Older versions',
+    olderNone:
+      'There are none to download. Only the current version is published, and each update replaces it.',
     howHeading: 'How it is made',
     freshHeading: 'How fresh it is',
     filesHeading: 'Files',
@@ -330,6 +347,30 @@ export const copy = {
       lineFile: 'Route lines (gzipped GeoJSON)',
       archiveDays: 'Days recorded: {count} ({from} to {to})',
       archiveLatest: 'The latest {shown}, each linking to its data package:',
+      browse: {
+        listFailed:
+          'The list could not be loaded from {url}. Reload the page to try again.',
+        date: 'Date',
+        feed: 'Feed',
+        allFeeds: 'All feeds',
+        noFeed: 'There is no recorded feed named {feed}, so all are shown.',
+        daysShown: 'Days: {count}',
+        snapshotsShown: 'Snapshots: {count}',
+        files: 'Files',
+        rows: 'Rows: {count}',
+        gtfs: 'GTFS schedule of that day',
+        packageFailed:
+          'The GTFS schedule cannot be linked, because {url} could not be read. Close and open this day to try again.',
+        noGtfs: 'datapackage.json names no GTFS schedule for this day.',
+        variantsHeading: 'Replayed predictions',
+        variantsBody:
+          'What other prediction methods would have said on that day, calculated afterwards from the recording. The columns are those of stop_time_predictions.csv; the sizes are compressed.',
+        saving: 'Downloading',
+        saved: 'Downloaded',
+        saveFailed:
+          'Not downloaded: {host} did not send the file. Try again, or open the link in a new tab.',
+      },
+      archiveAll: 'All recorded days, with downloads',
       recordedTable: 'Recorded days',
       day: 'Service day',
       predictions: 'Predictions',

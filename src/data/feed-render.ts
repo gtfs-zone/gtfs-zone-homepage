@@ -354,7 +354,7 @@ function details(feed: CatalogFeed, { copy, lang }: DataConfig): string {
 
 function archiveDays(
   { key, days }: ArchiveFeed,
-  { copy, lang }: DataConfig
+  { copy, lang, datasets }: DataConfig
 ): string {
   const shown = days.slice(0, DAYS_SHOWN);
   const cell = (value: string): string =>
@@ -385,5 +385,6 @@ function archiveDays(
         <thead><tr>${heading(copy.day)}${heading(copy.trips, 'text-right')}${heading(copy.predictions, 'text-right')}${heading(copy.coverage, 'text-right')}</tr></thead>
         <tbody>${rows.join('')}</tbody>
       </table>
-    </div>`;
+    </div>
+    ${paragraph(`<a class="link link-primary" href="${escapeHtml(`${datasets['rt-archive'].path}?feed=${encodeURIComponent(key)}`)}">${escapeHtml(copy.archiveAll)}</a>`)}`;
 }
