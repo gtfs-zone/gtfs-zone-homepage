@@ -1,4 +1,4 @@
-// The page's locales and their catalogs. The build renders page.html once per
+// The page's locales and their catalogs. The build renders each page once per
 // locale (vite.config.ts).
 //
 // Ids are BCP 47 tags. A regional page (`fr-CA`, `de-CH`) exists only where
@@ -68,13 +68,3 @@ export const localeInfo: Record<Locale, LocaleInfo> = {
  * subtag's: Liechtenstein writes Swiss Standard German.
  */
 export const LOCALE_ALIASES: Record<string, Locale> = { 'de-li': 'de-CH' };
-
-/** Replace `{name}` placeholders. */
-export function fill(
-  template: string,
-  vars: Record<string, string | number>
-): string {
-  return template.replace(/\{(\w+)\}/g, (match, name: string) =>
-    name in vars ? String(vars[name]) : match
-  );
-}

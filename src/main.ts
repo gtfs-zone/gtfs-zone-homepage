@@ -7,3 +7,7 @@ import { initLocaleToggle } from './i18n/preference';
 
 new ThemeController().initialize();
 initLocaleToggle();
+
+if (document.getElementById('data-config')) {
+  void import('./data/main');
+}

@@ -76,6 +76,271 @@ export const copy: Copy = {
     ntd: 'National Transit Database (FTA, États-Unis)',
     open: 'Ouvrir globe.gtfs.zone',
     sources: 'Comment les catalogues sont combinés',
+    datasets: 'Tous les jeux de données',
+  },
+  dataPages: {
+    nav: 'Données',
+    title: 'Données de transport - gtfs.zone',
+    description:
+      'Les jeux de données publics de gtfs.zone : catalogue de flux GTFS, horaires, tracés des lignes, GTFS Realtime enregistré et contrôles des flux.',
+    heading: 'Données',
+    intro:
+      'Les jeux de données sur lesquels reposent les outils gtfs.zone. Ils sont publics et accessibles sans compte. Chacun est publié sur son propre hôte ; cette page se contente d’y renvoyer.',
+    searchHeading: 'Trouver un flux',
+    searchLabel: 'Nom du flux, exploitant, lieu ou identifiant',
+    noscript: 'La recherche d’un flux nécessite JavaScript.',
+    datasetsHeading: 'Jeux de données',
+    listAsJson: 'Cette liste en JSON :',
+    selfDescribed:
+      'Chaque jeu de données se décrit lui-même dans un fichier dataset.json.',
+    formatLink: 'Le format dataset.json',
+    open: 'Fichiers et détails',
+    breadcrumb: 'Fil d’Ariane',
+    whatHeading: 'Contenu',
+    howHeading: 'Méthode',
+    freshHeading: 'Actualisation',
+    filesHeading: 'Fichiers',
+    descriptorHeading: 'Cette page en JSON',
+    descriptorBody:
+      'La date de mise à jour et la liste des fichiers proviennent de ce fichier :',
+    useHeading: 'Utilisation',
+    exampleHeading: 'Exemple en JavaScript',
+    creditHeading: 'Attribution et conditions',
+    sourceHeading: 'Code source',
+    termsHeading: 'Conditions de réutilisation',
+    terms:
+      'Chaque flux appartient à son éditeur et reste soumis à ses propres conditions de licence. Vérifiez-les avant de réutiliser les données. Les informations de licence affichées ici proviennent des catalogues sources et peuvent être erronées ou incomplètes.',
+    feedCrumb: 'Flux',
+    feedTitle: 'Flux - gtfs.zone',
+    feedDescription:
+      'URL, licence, horaires, temps réel enregistré et contrôles d’un flux GTFS.',
+    datasets: {
+      'feed-catalog': {
+        title: 'Catalogue de flux',
+        summary:
+          'Les flux GTFS et GTFS Realtime publics répertoriés par quatre catalogues, avec leurs URL, leur lieu et leur disponibilité.',
+        what: 'Une entrée par flux : nom, exploitants et lieu, URL de téléchargement et de temps réel, état de chaque URL, taille du fichier d’horaires et licence indiquée par les catalogues sources. feeds.json contient tout ; search.json est une version réduite, destinée aux champs de recherche.',
+        how: 'Quatre catalogues publics sont lus, et les entrées qui désignent le même flux sont fusionnées. Chaque fichier d’horaires est téléchargé s’il a changé, et chaque URL de temps réel est vérifiée.',
+        fresh:
+          'Régénéré une fois par jour. L’état d’un flux est le résultat de la vérification du jour.',
+        use: 'Lisez feeds.json pour obtenir la liste complète. manifest.json donne l’empreinte de chaque fichier : vous savez ainsi si un fichier a changé avant de le télécharger à nouveau. Ces outils lisent le catalogue :',
+        credit: 'Établi à partir de ces sources :',
+      },
+      timetables: {
+        title: 'Horaires',
+        summary:
+          'Les lignes, les arrêts et les horaires de chaque flux en JSON : les données des pages de globe.gtfs.zone.',
+        what: 'Un dossier par flux, désigné par son nom court (slug) ; slugs.json associe chaque identifiant de flux à son slug. Dans chaque dossier, index.json énumère les fichiers : un par ligne, avec ses arrêts et ses horaires, une carte et, si le flux en contient, les tarifs. Le v1 de l’URL est la version du format.',
+        how: 'Chaque fichier d’horaires du catalogue qui peut être téléchargé est lu, puis réparti par ligne, par direction et par jour de service.',
+        fresh:
+          'Vérifié après chaque mise à jour quotidienne du catalogue de flux. Un flux est régénéré quand ses horaires changent.',
+        use: 'Cherchez le slug d’un flux, puis lisez le fichier index.json de son dossier. Cet outil présente les horaires sous forme de pages :',
+        credit: 'Les flux proviennent de ces catalogues :',
+      },
+      'route-lines': {
+        title: 'Tracés des lignes',
+        summary:
+          'Le tracé de chaque ligne sur la carte, avec un fichier par flux et des tuiles cartographiques.',
+        what: 'Un fichier gzip par flux, avec un objet GeoJSON par ligne de texte. Chacun indique l’identifiant du flux (f), la couleur de la ligne (c) et la dernière date de service (z). Les mêmes tracés sont réunis dans un seul fichier PMTiles, pour les afficher tous à la fois ; globe.json donne le chemin du fichier actuel, relatif à sa propre URL.',
+        how: 'Les tracés proviennent de shapes.txt. Quand un flux n’en contient pas, ses arrêts sont reliés par des segments droits.',
+        fresh:
+          'Générés en même temps que les horaires de chaque flux. Les tuiles sont produites une fois tous les flux traités.',
+        use: 'Le fichier d’un flux porte son slug ; slugs.json, sur le même hôte, associe chaque identifiant de flux à son slug. Cet outil affiche les tracés sur un globe :',
+        credit: 'Les flux proviennent de ces catalogues :',
+      },
+      'rt-archive': {
+        title: 'Temps réel enregistré',
+        summary:
+          'Le GTFS Realtime enregistré de quelques flux, avec un paquet de données TIDES par flux et par jour de service.',
+        what: 'Chaque paquet contient les courses effectuées, les passages aux arrêts, les positions des véhicules et les prévisions de passage publiées par le flux. index.json énumère les jours de chaque flux, avec le nombre de courses et de prévisions et la part de la journée enregistrée.',
+        how: 'Les flux sont interrogés toute la journée et chaque réponse est conservée. Une fois par jour, ces réponses sont converties en tables. Les heures de passage réelles sont calculées à partir des positions des véhicules, et non communiquées par l’exploitant ; la colonne actual_source indique celles qui sont interpolées.',
+        fresh:
+          'Généré chaque jour à 16 h UTC. Le jour de service le plus récent remonte à un ou plusieurs jours, selon le flux.',
+        use: 'Lisez index.json pour connaître les flux et les jours, puis le fichier datapackage.json d’un jour pour trouver ses tables. Cet outil compare les prévisions aux heures réelles :',
+        credit:
+          'Les flux en temps réel appartiennent aux exploitants qui les publient. gtfs.zone les a enregistrés.',
+      },
+      'feed-crimes': {
+        title: 'Crimes contre le GTFS',
+        summary:
+          'Les flux qui échouent à nos contrôles des erreurs et des mauvaises pratiques courantes.',
+        what: 'crimes.json énumère les contrôles avec le nombre de flux examinés, les flux en échec avec les preuves, et ceux qui ont été corrigés depuis. Ces contrôles reflètent notre opinion ; crimes.gtfs.zone explique chacun d’eux, en anglais.',
+        how: 'Pour chaque flux du catalogue, tous les contrôles sont appliqués au fichier, à ses tables et à la réponse du serveur au téléchargement.',
+        fresh:
+          'Généré après chaque mise à jour quotidienne du catalogue de flux. Un flux est réexaminé quand son fichier change.',
+        use: 'Chaque entrée de convictions indique le contrôle (crime) et le flux (feedId). Cet outil présente les résultats :',
+        credit: 'Les flux proviennent de ces catalogues :',
+      },
+    },
+    format: {
+      title: 'Le format dataset.json',
+      intro:
+        'Chaque jeu de données de gtfs.zone se décrit dans un fichier nommé dataset.json, publié à côté des données. Il indique où se trouvent les fichiers, quand ils ont changé et quel code les produit. Cette page décrit le format en entier, en version 1.',
+      exampleHeading: 'Exemple',
+      exampleBody: 'La description du temps réel enregistré :',
+      fieldsHeading: 'Champs',
+      fieldsBody:
+        'Un champ facultatif est omis quand sa valeur est inconnue ; il ne vaut jamais null. Ignorez les champs que vous ne connaissez pas : de nouveaux champs peuvent apparaître sans changement de version.',
+      schemaBody: 'Les mêmes règles sous forme de JSON Schema :',
+      groups: {
+        root: 'Le fichier',
+        dataset: 'Chaque jeu de données, dans datasets',
+        file: 'Chaque fichier, dans files',
+        credit: 'Chaque mention, dans attribution',
+      },
+      field: 'Champ',
+      required: 'Obligatoire',
+      yes: 'oui',
+      no: 'non',
+      meaning: 'Signification',
+      fields: {
+        root: {
+          $schema:
+            'L’URL du JSON Schema. Toujours écrite, mais acceptez un fichier qui ne l’a pas.',
+          version: 'La version du format : 1.',
+          datasets: 'Les jeux de données publiés à côté de ce fichier.',
+        },
+        dataset: {
+          id: 'L’identifiant permanent, qui sert aussi d’adresse à la page : gtfs.zone/data/<id>/.',
+          modified: 'La date de la dernière publication des données, en UTC.',
+          files:
+            'Les quelques fichiers par lesquels commencer. Les jeux volumineux sont accessibles par index.',
+          source: 'Le dépôt du code qui produit les données.',
+          index: 'L’URL du fichier qui énumère tout le contenu.',
+          feed_url:
+            'L’URL d’un flux du jeu de données, avec {feedId} à la place de son identifiant.',
+          license:
+            'La licence du jeu de données : un identifiant SPDX ou une URL. Chaque flux garde ses propres conditions.',
+          attribution: 'Les sources à citer.',
+        },
+        file: {
+          path: 'Le chemin, relatif à dataset.json.',
+          type: 'Le type de média.',
+          bytes: 'La taille en octets du fichier non compressé.',
+          sha256: 'L’empreinte SHA-256 du fichier.',
+        },
+        credit: {
+          name: 'Le nom à citer.',
+          url: 'Son site web.',
+        },
+      },
+      findHeading: 'Trouver tous les jeux de données par programme',
+      findBody:
+        'index.json donne la page et l’URL du dataset.json de chaque jeu de données. Un même dataset.json peut en décrire plusieurs : cherchez le vôtre par son id.',
+      addHeading: 'Ajouter un jeu de données',
+      steps: [
+        'Publiez les données dans leur propre bucket, lisibles depuis n’importe quelle origine (Access-Control-Allow-Origin: *).',
+        'Placez dataset.json à côté, écrit en dernier à chaque publication : il ne mentionne ainsi jamais un fichier absent. Validez-le avec le JSON Schema.',
+        'Proposez une pull request sur le dépôt de ce site : une entrée dans src/content/datasets.ts et un texte en anglais, en français et en allemand. L’id est définitif.',
+      ],
+      repo: 'Le dépôt de ce site',
+    },
+    client: {
+      updated: 'Dernière mise à jour : {time}',
+      updatedLoading: 'Dernière mise à jour : chargement',
+      updatedMissing: 'Dernière mise à jour : non disponible pour le moment',
+      descriptorMissing:
+        'Il n’y a pas encore de fichier à cette adresse (404) : la taille des fichiers et la date de mise à jour manquent donc.',
+      descriptorUnread:
+        'Cette page n’a pas pu lire ce fichier : la taille des fichiers et la date de mise à jour manquent donc.',
+      showJson: 'Afficher le contenu du fichier',
+      file: 'Fichier',
+      type: 'Type',
+      size: 'Taille',
+      license: 'Licence : {license}',
+      searchLoading: 'Chargement de la liste des flux',
+      searchFailed:
+        'La liste des flux n’a pas pu être chargée. Modifiez votre recherche pour réessayer.',
+      searchNone: 'Aucun flux ne correspond.',
+      searchCount: 'Résultats : {count}',
+      searchCapped: 'Résultats : {count}, dont les {shown} premiers affichés',
+      loading: 'Chargement',
+      failed: 'Cette partie n’a pas pu être chargée depuis {host}.',
+      aboutDataset: 'À propos de ce jeu de données',
+      noIdHeading: 'Aucun flux choisi',
+      noId: 'Cherchez un flux par son nom ci-dessous.',
+      unknownHeading: 'Flux inconnu',
+      unknown:
+        'Le catalogue ne contient aucun flux avec l’identifiant {id}. Cherchez-le par son nom ci-dessous.',
+      catalogFailed:
+        'Le catalogue de flux n’a pas pu être chargé depuis {host} : le nom et les URL de ce flux manquent donc. Rechargez la page pour réessayer.',
+      moved:
+        'L’identifiant {id} a été remplacé lors d’une fusion d’entrées du catalogue. Voici le flux auquel il correspond désormais.',
+      states: {
+        up: 'En ligne',
+        partial: 'Partiel',
+        down: 'Hors ligne',
+        unknown: 'Inaccessible',
+      },
+      since: 'depuis le {date}',
+      roles: {
+        scheduled: 'Horaires',
+        vehicles: 'Positions des véhicules',
+        trip_updates: 'Mises à jour des courses',
+        alerts: 'Alertes de service',
+        realtime: 'Temps réel (type non déclaré)',
+      },
+      needsKey: 'clé d’API requise',
+      openGlobe: 'Horaires',
+      openEditor: 'Ouvrir dans l’éditeur',
+      openViewer: 'Ouvrir dans le visualiseur',
+      openAccuracy: 'Précision du temps réel',
+      openCrimes: 'Crimes contre le GTFS',
+      detailsHeading: 'À propos du flux',
+      feedId: 'Identifiant',
+      operators: 'Exploitants',
+      place: 'Lieu',
+      state: 'État',
+      modified: 'Horaires modifiés le',
+      serviceDates: 'Période de service',
+      range: 'du {from} au {to}',
+      routes: 'Lignes',
+      stops: 'Arrêts',
+      trips: 'Courses',
+      licenses: 'Licence',
+      licenseUnknown: 'Inconnue : les catalogues n’en indiquent aucune',
+      noRedistribution:
+        'Selon les catalogues, ce flux ne peut pas être redistribué.',
+      creditText: 'Mention obligatoire',
+      listedIn: 'Répertorié dans',
+      addressesHeading: 'URL du flux',
+      noAddresses: 'Le catalogue n’indique aucune URL pour ce flux.',
+      realtimeFeeds: 'Flux en temps réel associés à ces horaires',
+      scheduleFeeds: 'Horaires associés à ce flux en temps réel',
+      timetablePage: 'Horaires sur globe.gtfs.zone',
+      timetableFiles: 'Fichiers d’horaires (index.json)',
+      lineFile: 'Tracés des lignes (GeoJSON, gzip)',
+      archiveDays: 'Jours enregistrés : {count} (du {from} au {to})',
+      archiveLatest:
+        'Les {shown} derniers, avec un lien vers leur paquet de données :',
+      recordedTable: 'Jours enregistrés',
+      day: 'Jour de service',
+      predictions: 'Prévisions',
+      coverage: 'Enregistré',
+      crimesCount: 'Contrôles non réussis : {count}',
+      crimesPage: 'Dossier du flux sur crimes.gtfs.zone',
+      crimesFailed:
+        'Les contrôles n’ont pas pu être lus sur {host}. Ce site contient peut-être un dossier sur ce flux.',
+      absent: 'Non disponible pour ce flux : {datasets}.',
+      sourcesHeading: 'Sources de cette page',
+      sourcesBody:
+        'Votre navigateur a composé cette page à partir de ces fichiers :',
+      sources: {
+        catalog: 'nom, licence, URL',
+        slugs: 'page des horaires',
+        archive: 'jours enregistrés',
+        crimes: 'contrôles non réussis',
+      },
+      sourceStates: {
+        loading: 'chargement',
+        ok: 'lu',
+        missing: 'absent (404)',
+        failed: 'non lisible depuis cette page',
+      },
+      sourcesFormat:
+        'Chacun fait partie d’un jeu de données qui se décrit dans un fichier dataset.json.',
+      formatLink: 'Le format dataset.json',
+    },
   },
   feeds: {
     editorDestination: 'ouvrir dans l’éditeur',

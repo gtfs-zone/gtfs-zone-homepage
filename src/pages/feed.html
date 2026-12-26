@@ -1,0 +1,24 @@
+<!-- /data/feed/?id=<feedId>: everything about one feed, rendered by
+     src/data/feed-page.ts from the published files. -->
+<main id="top">
+  <div class="mx-auto max-w-6xl px-4 py-12">
+    <nav class="breadcrumbs text-sm" aria-label="{{dataPages.breadcrumb}}">
+      <ul>
+        <li><a class="link link-hover" href="{{path:data}}">{{dataPages.heading}}</a></li>
+        <li aria-current="page">{{dataPages.feedCrumb}}</li>
+      </ul>
+    </nav>
+    <div data-feed-page>
+      <h1 class="mt-2 text-4xl font-bold tracking-tight">{{dataPages.feedCrumb}}</h1>
+    </div>
+    <section class="mt-12 border-t border-base-300 pt-8">
+      <h2 class="mb-4 text-2xl font-bold tracking-tight">{{dataPages.searchHeading}}</h2>
+      <!-- @include partials/feed-search.html -->
+    </section>
+    <section class="mt-10">
+      <h2 class="text-2xl font-bold tracking-tight">{{dataPages.termsHeading}}</h2>
+      <p class="mt-4 max-w-3xl">{{dataPages.terms}}</p>
+    </section>
+  </div>
+</main>
+<!-- @data-config -->

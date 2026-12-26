@@ -54,13 +54,13 @@ export function initLocaleToggle(): void {
 }
 
 /**
- * Sends a visit to `/` on to the page of the stored preference, or with none
- * stored, of the browser's first supported language. A browser tag matches a
- * locale exactly (`fr-CA`), through `aliases` (`de-LI`), or by its primary
- * subtag (`fr-BE` to `fr`). `paths` maps each locale to its page, `aliases`
- * maps lowercase tags to locales.
+ * Sends a visit to an English page on to the same page in the stored
+ * preference, or with none stored, in the browser's first supported language.
+ * A browser tag matches a locale exactly (`fr-CA`), through `aliases`
+ * (`de-LI`), or by its primary subtag (`fr-BE` to `fr`). `paths` maps each
+ * locale to its page, `aliases` maps lowercase tags to locales.
  *
- * Inlined as a classic script at the top of the English page's head
+ * Inlined as a classic script at the top of each English page's head
  * (vite.config.ts) with both maps passed as literals, so it must not reference
  * anything outside its own body. No-JS visitors stay on the page they asked
  * for.
