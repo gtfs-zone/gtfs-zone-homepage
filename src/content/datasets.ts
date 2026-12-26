@@ -5,6 +5,7 @@
 // A new dataset is one entry here, one in every catalog, and a producer that
 // publishes a dataset.json. Ids are permanent: they are page addresses.
 
+import { ARCHIVE_URL, SNAPSHOTS_URL } from '../data/sources';
 import { CATALOG_URL, type ToolId } from './tools';
 
 export const DATASET_IDS = [
@@ -26,6 +27,11 @@ interface DatasetEntry {
   descriptor: string;
   /** The main files, linked in the static page. */
   files: string[];
+  /**
+   * The index of its dated versions, listed on the page by src/data/browse.ts;
+   * left out when only the current version is published.
+   */
+  versions?: string;
   /** The gtfs.zone tools that read it. */
   tools: (ToolId | 'crimes')[];
   credits: Credit[];
@@ -60,6 +66,7 @@ export const DATASETS: Record<DatasetId, DatasetEntry> = {
   'feed-catalog': {
     descriptor: `${DATA}/dataset.json`,
     files: [CATALOG_URL, `${DATA}/search.json`, `${DATA}/manifest.json`],
+    versions: SNAPSHOTS_URL,
     tools: ['edit', 'viz-rt', 'sites', 'crimes'],
     credits: [
       ...CATALOGS,
@@ -103,7 +110,8 @@ console.log(lines.length, lines[0].properties);`,
   },
   'rt-archive': {
     descriptor: `${ARCHIVE}/dataset.json`,
-    files: [`${ARCHIVE}/index.json`],
+    files: [ARCHIVE_URL],
+    versions: ARCHIVE_URL,
     tools: ['accuracy-rt'],
     credits: [],
     source: `${REPOS}/gtfs-zone-rt-archive`,

@@ -1,5 +1,5 @@
 <!-- /data/<id>/: one dataset. src/data/dataset.ts adds the update date and the
-     file list from the dataset's descriptor. -->
+     file list from the dataset's descriptor, src/data/browse.ts its versions. -->
 <main id="top">
   <div class="mx-auto max-w-6xl px-4 py-12">
     <nav class="breadcrumbs text-sm" aria-label="{{dataPages.breadcrumb}}">
@@ -11,6 +11,7 @@
     <h1 class="mt-2 text-4xl font-bold tracking-tight">{{dataset:title}}</h1>
     <p class="mt-4 max-w-3xl text-lg">{{dataset:summary}}</p>
     <p class="mt-2 min-h-6 text-sm opacity-80" data-updated="{{dataset:id}}"></p>
+    <!-- @dataset-browse -->
 
     <div class="mt-8 grid max-w-3xl grid-cols-1 gap-8">
       <section>
@@ -25,6 +26,7 @@
         <h2 class="text-2xl font-bold tracking-tight">{{dataPages.freshHeading}}</h2>
         <p class="mt-2">{{dataset:fresh}}</p>
       </section>
+      <!-- @dataset-older -->
       <section>
         <h2 class="text-2xl font-bold tracking-tight">{{dataPages.filesHeading}}</h2>
         <div data-files="{{dataset:id}}">
