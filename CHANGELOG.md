@@ -1,3 +1,10 @@
+## v0.18.0 (2026-12-26)
+
+### Feat
+
+- read the datasets' descriptions as standard Data Packages
+- browse and download the published versions on the dataset pages
+
 ## v0.17.0 (2026-12-26)
 
 ### Feat
