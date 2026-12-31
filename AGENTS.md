@@ -21,7 +21,7 @@ in [README.md](README.md).
 
 - The tool list is web-common's `src/tools.json`, read through its `TOOLS`
   in `src/content/tools.ts`. Never list a tool by hand. `SHOTS` there picks
-  each stable tool's screenshot.
+  each card's screenshots, `FEATURED_IDS` the full-width cards.
 - All copy lives in the catalogs, `src/content/copy.ts` (English, source of the
   keys) and its translations in `src/content/copy.*.ts`; `src/page.html` reads
   it through `{{key}}` markers that the build fills with real text, so each

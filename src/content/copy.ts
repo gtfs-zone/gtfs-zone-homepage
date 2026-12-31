@@ -13,9 +13,9 @@
 
 export const copy = {
   meta: {
-    title: 'gtfs.zone: free, open source GTFS and GTFS Realtime tools',
+    title: 'Edit, view and manage GTFS and GTFS Realtime for free',
     description:
-      'Free and open source tools for editing, inspecting, comparing and publishing GTFS Schedule and GTFS Realtime feeds.',
+      'Edit GTFS stops, routes, timetables, fares and station pathways, and view GTFS Realtime vehicles, trip updates and alerts on a live map. Free and open source.',
     requiresJs: 'Requires JavaScript and WebGL',
   },
   controls: {
@@ -32,10 +32,10 @@ export const copy = {
     contact: 'Contact',
   },
   hero: {
-    heading: 'Open source tools for transit data.',
-    body: 'Edit, inspect, compare and publish GTFS Schedule and GTFS Realtime feeds. Free, in the browser, with no account.',
+    heading: 'Edit, view and manage GTFS and GTFS Realtime for free',
+    body: 'On a map, in your browser. Open source.',
     editor: 'Open the editor',
-    source: 'View on GitHub',
+    viewer: 'Open the realtime viewer',
   },
   tools: {
     heading: 'Tools',
@@ -43,6 +43,11 @@ export const copy = {
     open: 'Open {host}',
     // Alt text of a card's screenshot; {name} is the tool shown in the image.
     shotAlt: 'Screenshot: {name}',
+    // Alt text of the shots that show one part of a tool.
+    shots: {
+      route: 'GTFS editor: a route on the map and the stops it serves',
+      pathways: 'GTFS editor: the pathways inside a station',
+    },
     feedsLabel: 'Try it with a real feed:',
     // Tooltip on a Beta badge.
     betaHint: 'Public, but not finished. Expect rough edges.',
@@ -50,10 +55,10 @@ export const copy = {
     // Per tool id: the card title and one or two sentences on what it does.
     edit: {
       name: 'GTFS editor',
-      body: 'Load, inspect, edit, validate and export a GTFS Schedule feed on a map. Runs in the browser: nothing is uploaded, and it handles any size feed smoothly.',
+      body: 'Edit stops, routes, timetables, fares and station pathways on a map, then validate and export the feed. Runs in the browser: nothing is uploaded.',
     },
     'viz-rt': {
-      name: 'GTFS Realtime visualizer',
+      name: 'GTFS Realtime viewer',
       body: 'Vehicle positions, trip updates and service alerts from any GTFS Realtime feed on a live map, read against the schedule they follow.',
     },
     diff: {
@@ -66,7 +71,7 @@ export const copy = {
     },
     'accuracy-rt': {
       name: 'Realtime accuracy',
-      body: 'Measure how accurate GTFS Realtime stop time predictions are, from a TIDES data package.',
+      body: 'Compare recorded GTFS Realtime stop time predictions with the actual times.',
     },
     'manage-rt': {
       name: 'Realtime manager',
@@ -301,7 +306,7 @@ export const copy = {
       needsKey: 'needs an API key',
       openGlobe: 'Timetables',
       openEditor: 'Open in the editor',
-      openViewer: 'Open in the visualizer',
+      openViewer: 'Open in the viewer',
       openAccuracy: 'Realtime accuracy',
       openCrimes: 'Feed crimes',
       detailsHeading: 'About the feed',
@@ -387,7 +392,7 @@ export const copy = {
   // does not read as one link.
   feeds: {
     editorDestination: 'open in the editor',
-    visualizerDestination: 'open in the visualizer',
+    visualizerDestination: 'open in the viewer',
   },
   gtfs: {
     heading: 'What is GTFS?',

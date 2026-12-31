@@ -26,13 +26,14 @@ The tool list is `src/tools.json` in
 devDependency read at build time through its validated `TOOLS`
 (`src/content/tools.ts`). Renovate bumps it after each web-common tag.
 
-- A `"stable"` tool gets a card: name, host, what it does, screenshot and an
-  open link. A `"beta"` tool gets a compact row under "In progress", with no
-  screenshot. The homepage itself is not listed.
-- `SHOTS` in `src/content/tools.ts` picks each stable tool's shot. The build
+- Every tool gets a card: name, host, what it does, screenshot and an open
+  link. `FEATURED_IDS` in `src/content/tools.ts` picks the full-width ones on
+  top. A `"beta"` tool's card has a Beta badge, and may have no screenshot. The
+  homepage itself is not listed.
+- `SHOTS` in `src/content/tools.ts` picks each card's shots. The build
   fetches it from `https://data.gtfs.zone/screenshots/<app>/latest/` (light and
   dark, AVIF and WebP), published by the app's screenshots workflow on a `v*`
-  tag, and **fails** if a shot is missing or a carded tool has none. sites
+  tag, and **fails** if a shot is missing or a stable tool's card has none. sites
   has no card: it is the "Browse the data" section, with its catalog links
   in `links.ts`.
 - Promoting a tool: set its `status` in web-common's `tools.json`, publish its
@@ -53,7 +54,7 @@ paint. Each card carries both themes' shots; CSS shows the active one.
   `<!-- @tools -->` and
   `<!-- @tool-links -->` from the tool list, and `<!-- @catalog -->` into a
   download link for `data.gtfs.zone/feeds.json` with its size, read at build.
-- The editor and visualizer cards link real feeds from
+- The editor and viewer cards link real feeds from
   `src/content/feeds.ts`, so both lists come from one feed list.
 - The plugin stamps `target="_blank" rel="noopener noreferrer"` onto every
   external anchor and **fails the build** if one escapes.

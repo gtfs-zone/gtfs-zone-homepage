@@ -6,9 +6,9 @@ import type { Copy } from './copy';
 
 export const copy: Copy = {
   meta: {
-    title: 'gtfs.zone : outils GTFS et GTFS Realtime libres et gratuits',
+    title: 'Modifier, voir et gérer GTFS et GTFS Realtime gratuitement',
     description:
-      'Des outils libres et gratuits pour modifier, inspecter, comparer et publier des flux GTFS Schedule et GTFS Realtime.',
+      'Modifiez arrêts, lignes, horaires, tarifs et cheminements en station GTFS, et suivez véhicules, trajets et alertes GTFS Realtime sur une carte. Libre et gratuit.',
     requiresJs: 'Nécessite JavaScript et WebGL',
   },
   controls: {
@@ -24,22 +24,27 @@ export const copy: Copy = {
     contact: 'Contact',
   },
   hero: {
-    heading: 'Des outils libres pour les données de transport.',
-    body: 'Modifiez, inspectez, comparez et publiez des flux GTFS Schedule et GTFS Realtime. Gratuit, dans le navigateur, sans compte.',
+    heading: 'Modifier, voir et gérer GTFS et GTFS Realtime gratuitement',
+    body: 'Sur une carte, dans votre navigateur. Logiciel libre.',
     editor: 'Ouvrir l’éditeur',
-    source: 'Voir sur GitHub',
+    viewer: 'Ouvrir le visualiseur temps réel',
   },
   tools: {
     heading: 'Outils',
     open: 'Ouvrir {host}',
     shotAlt: 'Capture d’écran : {name}',
+    shots: {
+      route:
+        'Éditeur GTFS : une ligne sur la carte et les arrêts qu’elle dessert',
+      pathways: 'Éditeur GTFS : les cheminements à l’intérieur d’une station',
+    },
     feedsLabel: 'Essayez avec un vrai flux :',
     // Tooltip on a Beta badge.
     betaHint: 'Publics, mais pas terminés. Attendez-vous à quelques aspérités.',
     beta: 'Bêta',
     edit: {
       name: 'Éditeur GTFS',
-      body: 'Chargez, inspectez, modifiez, validez et exportez un flux GTFS Schedule sur une carte. Tout se passe dans le navigateur : rien n’est envoyé, et il gère sans peine des flux de toute taille.',
+      body: 'Modifiez arrêts, lignes, horaires, tarifs et cheminements en station sur une carte, puis validez et exportez le flux. Tout se passe dans le navigateur : rien n’est envoyé.',
     },
     'viz-rt': {
       name: 'Visualiseur GTFS Realtime',
@@ -55,7 +60,7 @@ export const copy: Copy = {
     },
     'accuracy-rt': {
       name: 'Précision du temps réel',
-      body: 'Mesurez la précision des prévisions d’arrêt GTFS Realtime à partir d’un paquet de données TIDES.',
+      body: 'Comparez les prévisions d’arrêt GTFS Realtime enregistrées aux heures réelles.',
     },
     'manage-rt': {
       name: 'Gestionnaire temps réel',
