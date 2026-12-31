@@ -50,10 +50,6 @@ export const copy: Copy = {
       name: 'Visualiseur GTFS Realtime',
       body: 'Positions des véhicules, mises à jour de trajets et alertes de service de n’importe quel flux GTFS Realtime sur une carte en direct, confrontées à l’horaire qu’elles suivent.',
     },
-    diff: {
-      name: 'Comparateur GTFS',
-      body: 'Comparez deux versions d’un flux GTFS et voyez les différences sur la carte.',
-    },
     sites: {
       name: 'Sites d’horaires',
       body: 'Tous les flux GTFS publics, catalogués en un seul endroit, avec un site d’horaires simple pour chacun, pour offrir aux voyageurs une vue cohérente de ce que chaque flux contient exactement.',

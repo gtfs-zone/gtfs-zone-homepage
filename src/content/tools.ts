@@ -38,7 +38,6 @@ export const SHOTS: Partial<Record<ToolId, Shot[]>> = {
     { app: 'edit', shows: 'edit', slug: '15-pathway', alt: 'pathways' },
   ],
   'viz-rt': [{ app: 'viz-rt', shows: 'viz-rt', slug: '01-home-overview' }],
-  diff: [{ app: 'diff', shows: 'diff', slug: '01-comparison' }],
   'accuracy-rt': [
     { app: 'accuracy-rt', shows: 'accuracy-rt', slug: '01-scores' },
   ],
@@ -55,9 +54,6 @@ export const stableTools: Tool[] = listed.filter(
 
 /** Stable tools with a section of their own instead of a card. */
 const SECTION_TOOL_IDS: ToolId[] = ['sites'];
-
-/** Stable tool cards that carry a Beta badge. */
-const BETA_CARD_IDS: ToolId[] = ['diff'];
 
 /** Tools with a full-width card above the others. */
 const FEATURED_IDS: ToolId[] = ['edit', 'viz-rt'];
@@ -88,7 +84,7 @@ export const toolCardsList: ToolCard[] = [
       return {
         tool,
         shots,
-        beta: BETA_CARD_IDS.includes(tool.id),
+        beta: false,
         featured: FEATURED_IDS.includes(tool.id),
       };
     }),
