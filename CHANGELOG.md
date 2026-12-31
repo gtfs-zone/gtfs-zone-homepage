@@ -1,3 +1,9 @@
+## v0.19.0 (2026-12-31)
+
+### Feat
+
+- say what the tools do, with the editor and realtime viewer first
+
 ## v0.18.0 (2026-12-26)
 
 ### Feat
