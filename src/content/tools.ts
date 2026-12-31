@@ -27,23 +27,22 @@ export interface Shot {
   /** The tool the shot shows, for its alt text. */
   shows: ToolId;
   slug: string;
+  /** Its alt text in the catalogs' `tools.shots`, instead of the tool's name. */
+  alt?: keyof Copy['tools']['shots'];
 }
 
-/** The shot on each tool's card. */
-export const SHOTS: Partial<Record<ToolId, Shot>> = {
-  edit: { app: 'edit', shows: 'edit', slug: '05-route-red' },
-  'viz-rt': { app: 'viz-rt', shows: 'viz-rt', slug: '01-home-overview' },
-  diff: { app: 'diff', shows: 'diff', slug: '01-comparison' },
-  'accuracy-rt': {
-    app: 'accuracy-rt',
-    shows: 'accuracy-rt',
-    slug: '01-scores',
-  },
-  'manage-rt': {
-    app: 'manage-rt',
-    shows: 'manage-rt',
-    slug: '02-tracker',
-  },
+/** The shots on each tool's card. */
+export const SHOTS: Partial<Record<ToolId, Shot[]>> = {
+  edit: [
+    { app: 'edit', shows: 'edit', slug: '05-route-red', alt: 'route' },
+    { app: 'edit', shows: 'edit', slug: '15-pathway', alt: 'pathways' },
+  ],
+  'viz-rt': [{ app: 'viz-rt', shows: 'viz-rt', slug: '01-home-overview' }],
+  diff: [{ app: 'diff', shows: 'diff', slug: '01-comparison' }],
+  'accuracy-rt': [
+    { app: 'accuracy-rt', shows: 'accuracy-rt', slug: '01-scores' },
+  ],
+  'manage-rt': [{ app: 'manage-rt', shows: 'manage-rt', slug: '02-tracker' }],
 };
 
 /** Every tool but the homepage itself. */
@@ -60,11 +59,15 @@ const SECTION_TOOL_IDS: ToolId[] = ['sites'];
 /** Stable tool cards that carry a Beta badge. */
 const BETA_CARD_IDS: ToolId[] = ['diff'];
 
+/** Tools with a full-width card above the others. */
+const FEATURED_IDS: ToolId[] = ['edit', 'viz-rt'];
+
 export interface ToolCard {
   tool: Tool;
-  /** Absent only on a beta tool with no screenshot yet. */
-  shot?: Shot;
+  /** Empty only on a beta tool with no screenshot yet. */
+  shots: Shot[];
   beta: boolean;
+  featured: boolean;
 }
 
 /**
@@ -76,17 +79,27 @@ export const toolCardsList: ToolCard[] = [
   ...stableTools
     .filter((tool) => !SECTION_TOOL_IDS.includes(tool.id))
     .map((tool) => {
-      const shot = SHOTS[tool.id];
-      if (!shot) {
+      const shots = SHOTS[tool.id];
+      if (!shots) {
         throw new Error(
           `[tools] stable tool ${tool.id} has no screenshot in SHOTS (src/content/tools.ts)`
         );
       }
-      return { tool, shot, beta: BETA_CARD_IDS.includes(tool.id) };
+      return {
+        tool,
+        shots,
+        beta: BETA_CARD_IDS.includes(tool.id),
+        featured: FEATURED_IDS.includes(tool.id),
+      };
     }),
   ...listed
     .filter((tool) => tool.status === 'beta')
-    .map((tool) => ({ tool, shot: SHOTS[tool.id], beta: true })),
+    .map((tool) => ({
+      tool,
+      shots: SHOTS[tool.id] ?? [],
+      beta: true,
+      featured: FEATURED_IDS.includes(tool.id),
+    })),
 ];
 
 /** The tool with `id`; tools.json is the one list of URLs. */

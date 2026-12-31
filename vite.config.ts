@@ -24,6 +24,7 @@ import {
   toolCardsList,
   toolCopy,
   type Shot,
+  type ToolCard,
   type ToolId,
 } from './src/content/tools';
 import {
@@ -134,8 +135,7 @@ function shotPath(shot: Shot, theme: string, format: string): string {
 /** Every shot file the cards use: site path to its data.gtfs.zone URL. */
 function shotSources(): Map<string, string> {
   const out = new Map<string, string>();
-  for (const { shot } of toolCardsList) {
-    if (!shot) continue;
+  for (const shot of toolCardsList.flatMap(({ shots }) => shots)) {
     for (const theme of SHOT_THEMES) {
       for (const format of SHOT_FORMATS) {
         out.set(
@@ -180,34 +180,63 @@ function feedLinks(id: ToolId, copy: Copy): string {
         `<li><a class="btn btn-outline btn-xs" href="${escapeHtml(url)}">${escapeHtml(feed.name)}<span class="sr-only">, ${escapeHtml(destination)}</span></a></li>`
     )
     .join('');
-  return `<p class="mt-2 text-sm opacity-80">${escapeHtml(copy.tools.feedsLabel)}</p>
+  return `<p class="mt-2 grow-0 text-sm opacity-80">${escapeHtml(copy.tools.feedsLabel)}</p>
         <ul class="flex flex-wrap gap-2">${items}</ul>`;
 }
 
-function toolCards(copy: Copy): string {
-  const cards = toolCardsList.map(({ tool, shot, beta }) => {
-    const { name, body } = toolCopy(copy, tool.id);
-    const figure = shot
-      ? `<figure class="border-b border-base-300 bg-base-200">
-        ${shotMarkup(shot, fill(copy.tools.shotAlt, { name: toolCopy(copy, shot.shows).name }))}
+function shotAlt(shot: Shot, copy: Copy): string {
+  return shot.alt
+    ? copy.tools.shots[shot.alt]
+    : fill(copy.tools.shotAlt, { name: toolCopy(copy, shot.shows).name });
+}
+
+function toolCard(
+  { tool, shots, beta, featured }: ToolCard,
+  copy: Copy
+): string {
+  const { name, body } = toolCopy(copy, tool.id);
+  // A featured card with one shot sets it beside the text; two share a row.
+  const beside = featured && shots.length === 1;
+  const pictures = shots
+    .map((shot) => `<div>${shotMarkup(shot, shotAlt(shot, copy))}</div>`)
+    .join('\n        ');
+  const figure = shots.length
+    ? `<figure class="${
+        beside
+          ? 'border-b border-base-300 bg-base-200 md:w-1/2 md:shrink-0 md:border-r md:border-b-0'
+          : `grid border-b border-base-300 bg-base-200${shots.length > 1 ? ' gap-px md:grid-cols-2' : ''}`
+      }">
+        ${pictures}
       </figure>
       `
-      : '';
-    const betaBadge = beta
-      ? ` <span class="badge badge-warning badge-sm" title="${escapeHtml(copy.tools.betaHint)}">${escapeHtml(copy.tools.beta)}</span>`
-      : '';
-    return `<li class="card overflow-hidden border border-base-300 bg-base-100">
+    : '';
+  const betaBadge = beta
+    ? ` <span class="badge badge-warning badge-sm" title="${escapeHtml(copy.tools.betaHint)}">${escapeHtml(copy.tools.beta)}</span>`
+    : '';
+  return `<li class="card overflow-hidden border border-base-300 bg-base-100 ${featured ? (beside ? 'md:flex-row' : '') : 'card-sm'}">
       ${figure}<div class="card-body">
-        <h3 class="card-title flex-wrap">${escapeHtml(name)} <span class="font-mono text-sm font-normal opacity-70">${escapeHtml(tool.host)}</span>${betaBadge}</h3>
-        <p>${escapeHtml(body)}</p>
+        <h3 class="card-title flex-wrap${featured ? ' text-2xl' : ''}">${escapeHtml(name)} <span class="font-mono text-sm font-normal opacity-70">${escapeHtml(tool.host)}</span>${betaBadge}</h3>
+        <p${featured ? ' class="grow-0"' : ''}>${escapeHtml(body)}</p>
         ${feedLinks(tool.id, copy)}
         <div class="card-actions mt-4">
-          <a class="btn btn-primary btn-sm" href="${escapeHtml(tool.url)}">${escapeHtml(fill(copy.tools.open, { host: tool.host }))}</a>
+          <a class="btn btn-sm ${featured ? 'btn-primary' : 'btn-outline'}" href="${escapeHtml(tool.url)}">${escapeHtml(fill(copy.tools.open, { host: tool.host }))}</a>
         </div>
       </div>
     </li>`;
-  });
-  return `<ul class="mt-8 grid gap-6 md:grid-cols-2">\n    ${cards.join('\n    ')}\n  </ul>`;
+}
+
+function toolCards(copy: Copy): string {
+  const list = (featured: boolean, columns: string): string =>
+    `<ul class="grid gap-6${columns}">
+    ${toolCardsList
+      .filter((card) => card.featured === featured)
+      .map((card) => toolCard(card, copy))
+      .join('\n    ')}
+  </ul>`;
+  return `<div class="mt-8 space-y-6">
+  ${list(true, '')}
+  ${list(false, ' sm:grid-cols-2 lg:grid-cols-4')}
+  </div>`;
 }
 
 function toolLinks(copy: Copy): string {

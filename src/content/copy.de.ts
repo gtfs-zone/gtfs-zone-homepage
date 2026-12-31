@@ -5,9 +5,9 @@ import type { Copy } from './copy';
 
 export const copy: Copy = {
   meta: {
-    title: 'gtfs.zone: freie, kostenlose Werkzeuge für GTFS und GTFS Realtime',
+    title: 'GTFS und GTFS Realtime gratis bearbeiten, ansehen, verwalten',
     description:
-      'Freie und kostenlose Werkzeuge zum Bearbeiten, Prüfen, Vergleichen und Veröffentlichen von GTFS-Schedule- und GTFS-Realtime-Feeds.',
+      'Haltestellen, Linien, Fahrpläne, Tarife und Stationswege in GTFS bearbeiten, Fahrzeuge und Störungen aus GTFS Realtime live auf der Karte sehen. Open Source.',
     requiresJs: 'Benötigt JavaScript und WebGL',
   },
   controls: {
@@ -23,22 +23,26 @@ export const copy: Copy = {
     contact: 'Kontakt',
   },
   hero: {
-    heading: 'Open-Source-Werkzeuge für Verkehrsdaten.',
-    body: 'GTFS-Schedule- und GTFS-Realtime-Feeds bearbeiten, prüfen, vergleichen und veröffentlichen. Kostenlos, im Browser, ohne Konto.',
+    heading: 'GTFS und GTFS Realtime gratis bearbeiten, ansehen, verwalten',
+    body: 'Auf einer Karte, im Browser. Open Source.',
     editor: 'Editor öffnen',
-    source: 'Auf GitHub ansehen',
+    viewer: 'Echtzeit-Visualisierung öffnen',
   },
   tools: {
     heading: 'Werkzeuge',
     open: '{host} öffnen',
     shotAlt: 'Bildschirmfoto: {name}',
+    shots: {
+      route: 'GTFS-Editor: eine Linie auf der Karte und ihre Haltestellen',
+      pathways: 'GTFS-Editor: die Wege innerhalb einer Station',
+    },
     feedsLabel: 'Mit einem echten Feed ausprobieren:',
     // Tooltip on a Beta badge.
     betaHint: 'Öffentlich, aber noch nicht fertig. Mit Ecken und Kanten.',
     beta: 'Beta',
     edit: {
       name: 'GTFS-Editor',
-      body: 'Einen GTFS-Schedule-Feed auf einer Karte laden, prüfen, bearbeiten, validieren und exportieren. Läuft im Browser: Nichts wird hochgeladen, und Feeds jeder Größe laufen flüssig.',
+      body: 'Haltestellen, Linien, Fahrpläne, Tarife und Stationswege auf einer Karte bearbeiten, dann den Feed validieren und exportieren. Läuft im Browser: Nichts wird hochgeladen.',
     },
     'viz-rt': {
       name: 'GTFS-Realtime-Visualisierung',
@@ -54,7 +58,7 @@ export const copy: Copy = {
     },
     'accuracy-rt': {
       name: 'Echtzeit-Genauigkeit',
-      body: 'Messen, wie genau die Haltestellenprognosen eines GTFS-Realtime-Feeds sind, anhand eines TIDES-Datenpakets.',
+      body: 'Aufgezeichnete GTFS-Realtime-Haltestellenprognosen mit den Ist-Zeiten vergleichen.',
     },
     'manage-rt': {
       name: 'Echtzeit-Verwaltung',
