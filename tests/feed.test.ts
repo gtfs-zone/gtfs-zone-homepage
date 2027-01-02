@@ -54,6 +54,7 @@ const feeds = {
 const archive = {
   feeds: {
     suntran: {
+      feedId: SCHEDULE,
       dates: {
         '2026-12-21': { trips: 2013, predictions: 5, coverage: 1 },
         '2026-12-22': { trips: 0, predictions: 0, coverage: 0 },
@@ -216,19 +217,17 @@ describe('untrusted text', () => {
 });
 
 describe('the archive index', () => {
-  it('prefers its own feedId to the built-in one', () => {
+  it('joins only the feeds that carry a feedId', () => {
     const dates = { '2026-12-21': {} };
     const found = parseArchive({
       feeds: {
         suntran: { feedId: 'f-new', dates },
         amtrak: { dates },
-        unheard: { dates },
         empty: { feedId: 'f-empty' },
       },
     });
     expect([...found].map(([id, feed]) => [id, feed.key])).toEqual([
       ['f-new', 'suntran'],
-      ['f-b0bcbdad17', 'amtrak'],
     ]);
   });
 });
