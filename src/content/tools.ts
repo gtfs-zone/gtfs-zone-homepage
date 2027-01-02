@@ -35,7 +35,7 @@ export interface Shot {
 export const SHOTS: Partial<Record<ToolId, Shot[]>> = {
   edit: [
     { app: 'edit', shows: 'edit', slug: '05-route-red', alt: 'route' },
-    { app: 'edit', shows: 'edit', slug: '15-pathway', alt: 'pathways' },
+    { app: 'edit', shows: 'edit', slug: '16-station-layers', alt: 'layers' },
   ],
   'viz-rt': [
     { app: 'viz-rt', shows: 'viz-rt', slug: '01-home-overview' },

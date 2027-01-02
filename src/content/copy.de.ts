@@ -34,7 +34,8 @@ export const copy: Copy = {
     shotAlt: 'Bildschirmfoto: {name}',
     shots: {
       route: 'GTFS-Editor: eine Linie auf der Karte und ihre Haltestellen',
-      pathways: 'GTFS-Editor: die Wege innerhalb einer Station',
+      layers:
+        'GTFS-Editor: die Ebenen einer Station mit den Wegen auf und zwischen ihnen',
       vehicle:
         'GTFS-Realtime-Visualisierung: ein verspäteter Bus auf der Karte, mit geplanten und erwarteten Zeiten an den nächsten Haltestellen',
     },
