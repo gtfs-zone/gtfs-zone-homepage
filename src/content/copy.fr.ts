@@ -36,7 +36,12 @@ export const copy: Copy = {
     shots: {
       route:
         'Éditeur GTFS : une ligne sur la carte et les arrêts qu’elle dessert',
-      pathways: 'Éditeur GTFS : les cheminements à l’intérieur d’une station',
+      layers:
+        'Éditeur GTFS : les niveaux d’une station, avec les cheminements sur chacun et entre eux',
+      vehicle:
+        'Visualiseur GTFS Realtime : un bus en retard sur la carte, avec l’heure prévue et l’heure attendue à ses prochains arrêts',
+      station:
+        'Stations : les niveaux d’une station, avec les cheminements sur chacun et entre eux',
     },
     feedsLabel: 'Essayez avec un vrai flux :',
     // Tooltip on a Beta badge.

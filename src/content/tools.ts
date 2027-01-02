@@ -35,14 +35,25 @@ export interface Shot {
 export const SHOTS: Partial<Record<ToolId, Shot[]>> = {
   edit: [
     { app: 'edit', shows: 'edit', slug: '05-route-red', alt: 'route' },
-    { app: 'edit', shows: 'edit', slug: '15-pathway', alt: 'pathways' },
+    { app: 'edit', shows: 'edit', slug: '16-station-layers', alt: 'layers' },
   ],
-  'viz-rt': [{ app: 'viz-rt', shows: 'viz-rt', slug: '01-home-overview' }],
+  'viz-rt': [
+    { app: 'viz-rt', shows: 'viz-rt', slug: '01-home-overview' },
+    { app: 'viz-rt', shows: 'viz-rt', slug: '03-vehicle', alt: 'vehicle' },
+  ],
   diff: [{ app: 'diff', shows: 'diff', slug: '01-comparison' }],
   'accuracy-rt': [
     { app: 'accuracy-rt', shows: 'accuracy-rt', slug: '01-scores' },
   ],
   'manage-rt': [{ app: 'manage-rt', shows: 'manage-rt', slug: '02-tracker' }],
+  stations: [
+    {
+      app: 'stations',
+      shows: 'stations',
+      slug: '01-station-layers',
+      alt: 'station',
+    },
+  ],
 };
 
 /** Every tool but the homepage itself. */

@@ -46,7 +46,12 @@ export const copy = {
     // Alt text of the shots that show one part of a tool.
     shots: {
       route: 'GTFS editor: a route on the map and the stops it serves',
-      pathways: 'GTFS editor: the pathways inside a station',
+      layers:
+        'GTFS editor: the levels of a station, with the pathways on them and between them',
+      vehicle:
+        'GTFS Realtime viewer: a late bus on the map, with the scheduled and expected times at its next stops',
+      station:
+        'Stations: the levels of a station, with the pathways on them and between them',
     },
     feedsLabel: 'Try it with a real feed:',
     // Tooltip on a Beta badge.
