@@ -40,8 +40,8 @@ importers:
         specifier: ^10.1.8
         version: 10.1.9(eslint@10.16.0(jiti@2.7.0))
       gtfs-zone-web-common:
-        specifier: github:gtfs-zone/gtfs-zone-web-common#v14.1.0
-        version: https://codeload.github.com/gtfs-zone/gtfs-zone-web-common/tar.gz/3afd040dc324719a7660bda8ef1d6294c1b47994(@leeoniya/ufuzzy@1.0.19)(vitest@5.1.2(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1)))(zod@4.6.7)
+        specifier: github:gtfs-zone/gtfs-zone-web-common#v16.0.0
+        version: https://codeload.github.com/gtfs-zone/gtfs-zone-web-common/tar.gz/60e09de4630551207c19e922210865cdf70bed8b(@leeoniya/ufuzzy@1.0.19)(vitest@5.1.2(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1)))(zod@4.6.7)
       knip:
         specifier: ^6.39.0
         version: 6.49.0
@@ -1131,9 +1131,9 @@ packages:
   graceful-fs@4.2.12:
     resolution: {integrity: sha512-iuyGF2E4oafQfPsRrG2wtY2ILupMhvtdrhzrxB+0VcjsPpSPttpfYdjnGFGsTi5MaJFjI1jOKHPQ6UTbTj9TAw==}
 
-  gtfs-zone-web-common@https://codeload.github.com/gtfs-zone/gtfs-zone-web-common/tar.gz/3afd040dc324719a7660bda8ef1d6294c1b47994:
-    resolution: {gitHosted: true, integrity: sha512-EBMvdxzTZ5lgsRN2UuNsnftIZUf6wwuVPL1BRx5Qlk3nImIjEyhNrIIujYvUE8gtm9Q+5d9AMiCxAFY8twJNrA==, tarball: https://codeload.github.com/gtfs-zone/gtfs-zone-web-common/tar.gz/3afd040dc324719a7660bda8ef1d6294c1b47994}
-    version: 14.1.0
+  gtfs-zone-web-common@https://codeload.github.com/gtfs-zone/gtfs-zone-web-common/tar.gz/60e09de4630551207c19e922210865cdf70bed8b:
+    resolution: {gitHosted: true, integrity: sha512-vXdYpJD3pixXDvR69t7wuzkGpckHSzJf8VMbbaqLruJNMXQPeINODqjUtT7MbtCJwHSKFpG/1xmI/2VM3WCItA==, tarball: https://codeload.github.com/gtfs-zone/gtfs-zone-web-common/tar.gz/60e09de4630551207c19e922210865cdf70bed8b}
+    version: 16.0.0
     peerDependencies:
       '@argos-ci/playwright': '*'
       '@leeoniya/ufuzzy': '*'
@@ -2458,7 +2458,7 @@ snapshots:
 
   graceful-fs@4.2.12: {}
 
-  gtfs-zone-web-common@https://codeload.github.com/gtfs-zone/gtfs-zone-web-common/tar.gz/3afd040dc324719a7660bda8ef1d6294c1b47994(@leeoniya/ufuzzy@1.0.19)(vitest@5.1.2(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1)))(zod@4.6.7):
+  gtfs-zone-web-common@https://codeload.github.com/gtfs-zone/gtfs-zone-web-common/tar.gz/60e09de4630551207c19e922210865cdf70bed8b(@leeoniya/ufuzzy@1.0.19)(vitest@5.1.2(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1)))(zod@4.6.7):
     dependencies:
       '@leeoniya/ufuzzy': 1.0.19
       zod: 4.6.7
