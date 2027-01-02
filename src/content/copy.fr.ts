@@ -40,6 +40,8 @@ export const copy: Copy = {
         'Éditeur GTFS : les niveaux d’une station, avec les cheminements sur chacun et entre eux',
       vehicle:
         'Visualiseur GTFS Realtime : un bus en retard sur la carte, avec l’heure prévue et l’heure attendue à ses prochains arrêts',
+      station:
+        'Stations : les niveaux d’une station, avec les cheminements sur chacun et entre eux',
     },
     feedsLabel: 'Essayez avec un vrai flux :',
     // Tooltip on a Beta badge.

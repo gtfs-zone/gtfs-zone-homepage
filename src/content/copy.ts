@@ -50,6 +50,8 @@ export const copy = {
         'GTFS editor: the levels of a station, with the pathways on them and between them',
       vehicle:
         'GTFS Realtime viewer: a late bus on the map, with the scheduled and expected times at its next stops',
+      station:
+        'Stations: the levels of a station, with the pathways on them and between them',
     },
     feedsLabel: 'Try it with a real feed:',
     // Tooltip on a Beta badge.

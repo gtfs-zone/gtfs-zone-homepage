@@ -38,6 +38,8 @@ export const copy: Copy = {
         'GTFS-Editor: die Ebenen einer Station mit den Wegen auf und zwischen ihnen',
       vehicle:
         'GTFS-Realtime-Visualisierung: ein verspäteter Bus auf der Karte, mit geplanten und erwarteten Zeiten an den nächsten Haltestellen',
+      station:
+        'Stationen: die Ebenen einer Station mit den Wegen auf und zwischen ihnen',
     },
     feedsLabel: 'Mit einem echten Feed ausprobieren:',
     // Tooltip on a Beta badge.
