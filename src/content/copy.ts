@@ -47,6 +47,8 @@ export const copy = {
     shots: {
       route: 'GTFS editor: a route on the map and the stops it serves',
       pathways: 'GTFS editor: the pathways inside a station',
+      vehicle:
+        'GTFS Realtime viewer: a late bus on the map, with the scheduled and expected times at its next stops',
     },
     feedsLabel: 'Try it with a real feed:',
     // Tooltip on a Beta badge.

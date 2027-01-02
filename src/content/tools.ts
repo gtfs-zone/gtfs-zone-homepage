@@ -37,7 +37,10 @@ export const SHOTS: Partial<Record<ToolId, Shot[]>> = {
     { app: 'edit', shows: 'edit', slug: '05-route-red', alt: 'route' },
     { app: 'edit', shows: 'edit', slug: '15-pathway', alt: 'pathways' },
   ],
-  'viz-rt': [{ app: 'viz-rt', shows: 'viz-rt', slug: '01-home-overview' }],
+  'viz-rt': [
+    { app: 'viz-rt', shows: 'viz-rt', slug: '01-home-overview' },
+    { app: 'viz-rt', shows: 'viz-rt', slug: '03-vehicle', alt: 'vehicle' },
+  ],
   diff: [{ app: 'diff', shows: 'diff', slug: '01-comparison' }],
   'accuracy-rt': [
     { app: 'accuracy-rt', shows: 'accuracy-rt', slug: '01-scores' },
