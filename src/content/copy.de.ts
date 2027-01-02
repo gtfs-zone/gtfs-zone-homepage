@@ -48,10 +48,6 @@ export const copy: Copy = {
       name: 'GTFS-Realtime-Visualisierung',
       body: 'Fahrzeugpositionen, Fahrtaktualisierungen und Störungsmeldungen aus jedem GTFS-Realtime-Feed auf einer Live-Karte, abgeglichen mit dem Fahrplan, dem sie folgen.',
     },
-    diff: {
-      name: 'GTFS-Vergleich',
-      body: 'Zwei Versionen eines GTFS-Feeds vergleichen und die Unterschiede auf der Karte sehen.',
-    },
     sites: {
       name: 'Fahrplan-Websites',
       body: 'Alle öffentlichen GTFS-Feeds in einem Katalog, mit einer einfachen Fahrplan-Website für jeden, damit Fahrgäste einheitlich sehen, welche Daten jeder Feed genau enthält.',

@@ -61,10 +61,6 @@ export const copy = {
       name: 'GTFS Realtime viewer',
       body: 'Vehicle positions, trip updates and service alerts from any GTFS Realtime feed on a live map, read against the schedule they follow.',
     },
-    diff: {
-      name: 'GTFS diff',
-      body: 'Compare two versions of GTFS feeds and see the differences on the map.',
-    },
     sites: {
       name: 'Timetable sites',
       body: 'Every public GTFS feed, cataloged in one place, with a simple timetable site for each, so riders get a consistent view of exactly what data each feed provides.',
